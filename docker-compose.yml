@@ -53,6 +53,7 @@ services:
       retries: 10
       start_period: 10s
   frontend:
+    # Public portal and business workspace.
     build: ./frontend
     ports: ["127.0.0.1:5173:8080"]
     depends_on:
@@ -73,6 +74,22 @@ services:
       SLOTWISE_MAIL_WORKER_ENABLED: 'false'
     depends_on:
       backend: { condition: service_healthy }
+  worker:
+    build: ./backend
+    environment: *backend_environment
+    command: [".venv/bin/celery", "-A", "slotwise.notifications.tasks:app", "worker", "--loglevel=WARNING", "--concurrency=2"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+  beat:
+    build: ./backend
+    environment: *backend_environment
+    command: [".venv/bin/celery", "-A", "slotwise.notifications.tasks:app", "beat", "--loglevel=WARNING", "--schedule=/tmp/celerybeat-schedule"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
 volumes:
   postgres_data:
   redis_data:

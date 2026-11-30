@@ -573,6 +573,9 @@ test('configure staff, assets and services with qualified matches', async ({
         .getByRole('status')
         .filter({ hasText: 'Your appointment is confirmed' }),
     ).toBeVisible();
+    expect(await emailLink(request, guestEmail, 'Appointment confirmed')).toBe(
+      portalUrl,
+    );
     await customer.reload();
     await customer
       .getByRole('button', { name: 'View my appointments' })
@@ -610,6 +613,43 @@ test('configure staff, assets and services with qualified matches', async ({
         .getByRole('status')
         .filter({ hasText: 'Your appointment has been cancelled' }),
     ).toBeVisible();
+    const waitlist = customer.getByRole('region', { name: 'Your waitlist' });
+    await waitlist
+      .getByLabel('First preferred date')
+      .fill(monday.toISOString().slice(0, 10));
+    await waitlist
+      .getByLabel('Name for the appointment')
+      .fill('Waitlist Customer');
+    await waitlist
+      .getByRole('button', { name: 'Join waitlist', exact: true })
+      .click();
+    await expect(waitlist.getByRole('status')).toContainText(
+      'You joined the waitlist',
+    );
+    await expect(
+      waitlist.getByRole('button', { name: 'Accept offer', exact: true }),
+    ).toBeVisible({ timeout: 30000 });
+    expect(
+      await emailLink(
+        request,
+        guestEmail,
+        'A waitlist appointment is available',
+      ),
+    ).toBe(portalUrl);
+    if (process.env.SLOTWISE_WAITLIST_CAPTURE === '1')
+      await customer.screenshot({
+        path: `../docs/screenshots/waitlist-${isMobile ? 'mobile' : 'desktop'}.png`,
+        fullPage: true,
+      });
+    await waitlist
+      .getByRole('button', { name: 'Accept offer', exact: true })
+      .click();
+    await expect(
+      customer
+        .getByRole('status')
+        .filter({ hasText: 'Your appointment is confirmed' }),
+    ).toBeVisible();
+    await expect(waitlist.getByText(/· accepted/)).toBeVisible();
     if (process.env.SLOTWISE_PORTAL_CAPTURE === '1')
       await customer.screenshot({
         path: `../docs/screenshots/portal-history-${isMobile ? 'mobile' : 'desktop'}.png`,

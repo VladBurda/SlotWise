@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { api, errorMessage, type Workspace } from '@/features/account/api';
+import { NotificationStatus } from './NotificationStatus';
 const schema = z.object({ enabled: z.boolean(), version: z.number() });
 export function BookingPageSettings({ workspace }: { workspace: Workspace }) {
   const cache = useQueryClient();
@@ -66,6 +67,7 @@ export function BookingPageSettings({ workspace }: { workspace: Workspace }) {
       <Button variant="outline" onClick={() => void settings.refetch()}>
         Reload page settings
       </Button>
+      <NotificationStatus workspaceId={workspace.id} />
     </section>
   );
 }

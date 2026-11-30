@@ -290,3 +290,25 @@ Booking confirmation is shown in the portal with a persistent reference. Booking
 reminders and waitlist delivery remain Phase 8 work; verification email delivery uses the
 existing encrypted authentication outbox. Uncertain writes reuse their original command
 and key while the editor remains open.
+
+## Phase 8 additions
+
+Verified customer endpoints under `/api/v1/public/{slug}`:
+
+| Method/path | Behavior |
+| --- | --- |
+| `POST /waitlist` | Join with service/location, duration, customer name, start date, 1–7 days, local minute window and optional employee; UUID Idempotency-Key required |
+| `GET /waitlist` | Up to 100 owned requests, active first then newest history, preferences and redacted offers |
+| `POST /waitlist/{id}/withdraw` | Idempotently withdraw a waiting/offered request |
+| `POST /waitlist/{id}/accept` | UUID Idempotency-Key; atomically revalidate, book and accept; returns customer booking receipt |
+
+Mutations require the existing session, Origin and CSRF protections. Ownership is
+checked on the server. Expired/unavailable offers and claimed capacity return 409;
+other customers' entry IDs return 404. Acceptance keys include the offer identity
+in their request digest. Repeated acceptance of an accepted entry returns its
+owned booking without creating another appointment.
+
+`GET /api/v1/workspaces/{id}/notifications/status` is owner/manager-only and returns
+`due`, `scheduled`, `failed`, `delivered`, `active_waitlist`, `worker_recent`. It
+exposes no recipients or encrypted payloads. See [operations](NOTIFICATIONS.md)
+for timing, delivery guarantees and retry limits.

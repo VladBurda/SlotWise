@@ -2,10 +2,10 @@
 
 ## Status and scope
 
-Phases 1–4 implement infrastructure, identity, sessions, workspaces, invitations,
-membership permissions, account UI, durable account mail, business configuration,
-staff qualifications/availability, resources/pools and service requirements. Appointments,
-optimization, general notifications and analytics remain designs for later phases.
+Phases 1–8 implement infrastructure, identity, tenant permissions, business and
+catalog configuration, constrained appointment scheduling, calendar views/realtime,
+customer booking, durable email notifications and expiring waitlist offers.
+Optimization, analytics and release hardening remain later phases.
 
 Phase 1 acceptance is verified on Ubuntu WSL2 with real Docker images, PostgreSQL,
 Redis and Nginx. See `PROGRESS.md` for exact tests and remaining nonblocking issues.
@@ -19,7 +19,7 @@ flowchart LR
   API --> PG[(PostgreSQL: source of truth)]
   API --> Redis[(Redis: ephemeral state)]
   API -. transaction .-> Outbox[PostgreSQL outbox]
-  Outbox -. future dispatcher .-> Worker[Celery workers]
+  Outbox --> Worker[Celery workers]
   Worker -.-> Mail[Email provider / Mailpit]
   Worker -.-> Redis
   Redis -. future pub-sub .-> WS[Authenticated WebSockets]
@@ -343,3 +343,19 @@ session creation. Email links use fragments and the encrypted auth-mail outbox. 
 expiry and cross-customer access are rejected. The portal explains that this creates or
 signs into a customer account, rather than implying an anonymous persistent guest token.
 UI receipt parsing shares the same frozen-command retry hook as internal booking writes.
+
+## Phase 8 communication
+
+Booking writes enqueue encrypted `booking_notices` before commit. Celery beat
+triggers bounded Redis-backed dispatch; PostgreSQL leases fence acknowledgements
+and recover abandoned work. SMTP runs outside database transactions. A successful
+dispatch publishes a short-lived Redis heartbeat for the owner/manager status UI.
+Auth mail continues through the existing auth outbox.
+
+`waitlist_entries` stores tenant/customer ownership, immutable preferences,
+idempotency keys, scan cursor, one expiring offer and the accepted appointment.
+The matcher uses the same scheduling snapshot/engine and workspace guard as direct
+booking. Acceptance extends the shared booking transaction with a before-commit
+hook; it neither reserves a slot nor bypasses allocation exclusion constraints.
+Migration 0008 enforces tenant-composite service, location and booking references.
+See [notification operations](NOTIFICATIONS.md) for policies and failure semantics.

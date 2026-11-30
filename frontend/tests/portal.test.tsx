@@ -7,6 +7,7 @@ import { MemoryRouter, Link, Route, Routes } from 'react-router-dom';
 import { PortalPage } from '../src/features/portal/PortalPage';
 import { CustomerEditor } from '../src/features/portal/CustomerEditor';
 import { BookingPageSettings } from '../src/features/portal/BookingPageSettings';
+import { WaitlistPanel } from '../src/features/portal/WaitlistPanel';
 
 vi.mock('../src/features/account/api', async (original) => ({
   ...(await original<typeof import('../src/features/account/api')>()),
@@ -47,6 +48,99 @@ const receipt = {
   price_minor: 2500,
   currency: 'EUR',
 };
+
+test('waitlist acceptance retries an uncertain response with the same key', async () => {
+  const entry = {
+    id,
+    status: 'offered',
+    preferences: {
+      service_id: id,
+      location_id: id,
+      start: '2026-11-30',
+      days: 1,
+    },
+    offer_starts_at: receipt.starts_at,
+    offer_expires_at: '2099-11-30T08:00:00Z',
+    booking_id: null,
+  };
+  let attempts = 0;
+  vi.mocked(api)
+    .mockReset()
+    .mockImplementation(async (path) => {
+      if (path.endsWith('/accept')) {
+        if (++attempts === 1) throw new TypeError('Connection lost');
+        return receipt;
+      }
+      return [entry];
+    });
+  const saved = vi.fn();
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <WaitlistPanel
+        slug="studio"
+        userId={id}
+        catalog={catalog}
+        onSaved={saved}
+      />
+    </QueryClientProvider>,
+  );
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Accept offer' }),
+  );
+  await screen.findByRole('alert');
+  expect(
+    screen.getByRole('button', { name: 'Withdraw request' }),
+  ).toBeDisabled();
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Retry acceptance' }),
+  );
+  await waitFor(() => expect(saved).toHaveBeenCalled());
+  const writes = vi
+    .mocked(api)
+    .mock.calls.filter(([path]) => path.endsWith('/accept'));
+  expect(writes).toHaveLength(2);
+  expect(writes[0]?.[4]).toBe(writes[1]?.[4]);
+});
+
+test('expired waitlist offers cannot be accepted in the portal', async () => {
+  vi.mocked(api)
+    .mockReset()
+    .mockResolvedValue([
+      {
+        id,
+        status: 'offered',
+        preferences: {
+          service_id: id,
+          location_id: id,
+          start: '2020-01-01',
+          days: 1,
+        },
+        offer_starts_at: '2020-01-01T08:00:00Z',
+        offer_expires_at: '2020-01-01T07:00:00Z',
+        booking_id: null,
+      },
+    ]);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <WaitlistPanel
+        slug="studio"
+        userId={id}
+        catalog={catalog}
+        onSaved={vi.fn()}
+      />
+    </QueryClientProvider>,
+  );
+  expect(
+    await screen.findByRole('button', { name: 'Accept offer' }),
+  ).toBeDisabled();
+  expect(
+    screen.getByRole('button', { name: 'Withdraw request' }),
+  ).toBeEnabled();
+});
 function editor(verified = true) {
   vi.mocked(api)
     .mockReset()

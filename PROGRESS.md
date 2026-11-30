@@ -1,12 +1,12 @@
 # SlotWise progress
 
-Updated: 2026-11-27 (Europe/Berlin).
+Updated: 2026-11-30 (Europe/Berlin).
 
 ## Current status
 
-**Phases 1–7 are complete and verified within the documented boundaries.**
-Commits through `534ccca` are pushed. Calendar drag/resize, realtime and the customer
-portal remain local pending push agreement. Phase 8 notifications/waitlist comes next.
+**Phases 1–8 are complete and verified within the documented boundaries.**
+Commits through `c7c4e1d` are pushed. Phase 8 notifications/waitlist remains local
+pending push agreement. Phase 9 optimization is next, after phase-boundary approval.
 Phase 2 was authorized by the continuation request after closing the Phase 1 Docker gap.
 
 ## Phase 1 retained
@@ -527,3 +527,41 @@ editor remains open. The final full browser suite passed **12 desktop/mobile che
 Prettier, production Compose build/readiness and final screenshot review passed.
 Phase 7 is complete. Its commit remains local alongside the two unpushed Phase 6 commits.
 Stop before Phase 8 notifications and waitlist work pending phase-boundary agreement.
+
+## Phase 8 notifications and waitlist
+
+Implemented Celery/Redis dispatch with encrypted transactional booking notices,
+confirmation/reschedule/cancellation emails, 24-hour reminders, recoverable delivery
+leases, fenced acknowledgements, bounded retry/backoff and payload removal.
+The existing SMTP adapter serves both booking and authentication email.
+
+Verified customers can join a waitlist with service, location, duration, date range,
+daily local time window and optional employee preferences. Matching rotates through
+eligible requests and recalculates capacity released by cancellations/rescheduling.
+Offers expire after 15 minutes and never reserve capacity. Acceptance revalidates
+through the shared booking transaction and records acceptance atomically; competing
+customers cannot overbook exclusive capacity. Active requests remain visible before
+completed history. UI retries preserve uncertain commands and idempotency keys.
+
+Owners/managers see workspace-scoped delivery counts and recent-dispatch status.
+Migration 0008 adds the notice and waitlist tables. Compose starts worker and beat;
+the database remains the durable source of work. Operational policies, retry recovery
+and SMTP at-least-once limitations are recorded in `docs/NOTIFICATIONS.md`.
+
+Verification: **117 backend tests**, 56 frontend tests and 12 full-stack desktop/mobile browser checks
+passed, including real Mailpit confirmation/offer emails and offer acceptance.
+Ruff, mypy, TypeScript, ESLint, Prettier, production Compose builds/readiness and
+Alembic migration consistency passed. Desktop/mobile waitlist screenshots were
+captured and visually inspected. The final backend suite passed on 2026-11-30.
+
+The first full backend run passed 115 checks with one test-clock mismatch in the
+monitoring fixture. Aligning that fixture's clock made all nine Phase 8 checks pass.
+The final continuation adds a tenth test for active requests beyond the history limit.
+No application change was needed for the clock mismatch.
+
+Boundaries: internal bookings without a customer account have no email recipient;
+reminders are scheduled only when their 24-hour due time is still in the future.
+SMTP can duplicate mail after a send-before-acknowledgement crash. Offers are not
+exclusive holds. Production mail setup, automatic failure replay, retention and
+external alert routing remain release work. Phase 9 has not started; push awaits
+explicit agreement.

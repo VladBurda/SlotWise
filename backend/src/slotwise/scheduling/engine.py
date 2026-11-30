@@ -151,6 +151,7 @@ def feasible_slots(
     *,
     budget: Budget | None = None,
     only_start: datetime | None = None,
+    local_window: tuple[int, int] | None = None,
 ) -> SearchResult:
     if now.utcoffset() is None:
         raise ValueError("Current time must be timezone-aware")
@@ -245,6 +246,17 @@ def feasible_slots(
     for start in starts:
         budget.use()
         end = start + elapsed
+        if local_window is not None:
+            local_start, local_end = start.astimezone(zone), end.astimezone(zone)
+            end_minute = local_end.hour * 60 + local_end.minute
+            if local_end.date() == local_start.date() + timedelta(days=1) and end_minute == 0:
+                end_minute = 1440
+            if (
+                (local_start.date() != local_end.date() and end_minute != 1440)
+                or local_start.hour * 60 + local_start.minute < local_window[0]
+                or end_minute > local_window[1]
+            ):
+                continue
         left, right = start - before, end + after
         # A qualification must remain valid through the last occupied service date.
         qualification_day = (end - timedelta(microseconds=1)).astimezone(zone).date()

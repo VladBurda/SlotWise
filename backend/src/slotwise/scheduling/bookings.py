@@ -12,6 +12,7 @@ from slotwise.business.models import BusinessProfile
 from slotwise.business.schemas import Policies
 from slotwise.catalog.models import CapacityUnit
 from slotwise.core.errors import DomainError
+from slotwise.notifications.delivery import booking_notices
 from slotwise.scheduling.engine import SearchTooComplex, feasible_slots
 from slotwise.scheduling.models import Allocation, Appointment, BookingEvent, BookingRequest
 from slotwise.scheduling.schemas import (
@@ -27,6 +28,13 @@ from slotwise.tenants.models import Workspace
 
 
 class BookingService(SchedulingService):
+    @property
+    def request_scope(self) -> str | None:
+        return None
+
+    async def before_commit(self, receipt: BookingView) -> None:
+        """Extend the atomic booking write (for example, accepting a waitlist offer)."""
+
     @property
     def customer_id(self) -> UUID | None:
         return None
@@ -159,6 +167,7 @@ class BookingService(SchedulingService):
                     "id": str(appointment_id),
                     "data": data.model_dump(mode="json"),
                     **({"customer_id": str(self.customer_id)} if self.customer_id else {}),
+                    **({"scope": self.request_scope} if self.request_scope else {}),
                 },
                 sort_keys=True,
                 separators=(",", ":"),
@@ -249,5 +258,7 @@ class BookingService(SchedulingService):
         )
         self.audit(workspace_id, f"booking.{action}", row.id)
         workspace.calendar_revision += 1
+        await booking_notices(self.db, self.settings, workspace, row, action)
+        await self.before_commit(receipt)
         await self.db.commit()
         return receipt

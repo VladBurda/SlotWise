@@ -7,6 +7,7 @@ import { api, errorMessage, getUser, userSchema } from '@/features/account/api';
 import { slotLabel } from '@/features/bookings/contracts';
 import { useRequestAction } from '@/features/bookings/useBookingAction';
 import { CustomerEditor } from './CustomerEditor';
+import { WaitlistPanel } from './WaitlistPanel';
 import {
   customerBooking,
   portalCatalog,
@@ -350,6 +351,18 @@ function Portal({ slug }: { slug: string }) {
           onClose={close}
         />
       )}
+      {user.data?.verified &&
+        catalog.data &&
+        !token &&
+        (mode === 'new' || mode === 'history') && (
+          <WaitlistPanel
+            key={user.data.id}
+            userId={user.data.id}
+            slug={slug}
+            catalog={catalog.data}
+            onSaved={saved}
+          />
+        )}
       {logout.isError && <p role="alert">{errorMessage(logout.error)}</p>}
       <footer>
         <Link to="/app">Business workspace</Link>

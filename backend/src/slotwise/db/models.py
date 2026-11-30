@@ -15,11 +15,14 @@ from slotwise.catalog.models import (
     ServiceLocation,
     ServiceRequirement,
 )
+from slotwise.notifications.booking_models import BookingNotice, WaitlistEntry
 from slotwise.notifications.models import AuthMail
 from slotwise.scheduling.models import Allocation, Appointment, BookingEvent, BookingRequest
 from slotwise.tenants.models import AuditLog, Invitation, Membership, Workspace
 
 __all__ = [
+    "BookingNotice",
+    "WaitlistEntry",
     "Allocation",
     "Appointment",
     "BookingEvent",

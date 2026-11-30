@@ -194,3 +194,16 @@ The migration user needs permission to install this trusted extension. Downgrade
 only the four booking tables, retaining the shared extension. Database exclusion is
 tested independently of HTTP locking; all application scheduling writes share the
 workspace guard. Cancellation/rescheduling preserve tenant boundaries and history.
+## Phase 8 persistence (migration 0008)
+
+`waitlist_entries` contains customer/workspace ownership, a unique per-customer
+request key, service/location composite references, validated JSON preferences,
+status, scan timestamp, offered start/staff/expiry and accepted booking reference.
+Statuses are constrained to waiting, offered, accepted, expired and withdrawn.
+
+`booking_notices` contains encrypted email payloads, unique semantic dedupe keys,
+appointment/version or waitlist references, due time, attempts, lease token/expiry,
+delivery/suppression timestamps and a sanitized error class. Composite foreign
+keys prevent cross-workspace appointment/waitlist references. Payloads are cleared
+after delivery/suppression; exhausted rows remain for operator review. The schema
+does not imply exactly-once SMTP delivery. See [operations](NOTIFICATIONS.md).

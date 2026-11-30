@@ -1,9 +1,9 @@
 # SlotWise
 
 Intelligent appointment and resource scheduling, built as a Python/TypeScript
-portfolio application. **Current scope: foundation plus secure accounts and
-workspaces, business configuration, staff, resources and services (Phases 1–4).** Appointment scheduling is a later phase;
-this is not ready for business use or public deployment.
+portfolio application. **Current scope: Phases 1–8**, including accounts, business
+configuration, constrained scheduling, calendars, customer booking, email reminders
+and cancellation waitlists. Production release hardening remains a later phase.
 
 ![Phase 1 desktop foundation](docs/screenshots/foundation-desktop.png)
 
@@ -28,7 +28,7 @@ special hours replace the whole date and holidays close it. Split overnight hour
 across two weekdays and use 24:00 only for an ending boundary. Deactivate locations
 instead of deleting their configuration. Save first, then use the seven-day preview
 to inspect actual local offsets across DST transitions. The preview shows operating
-hours, not bookable appointments. Booking-policy enforcement arrives with booking.
+hours, not bookable appointments. Use the booking screen to search feasible slots.
 
 Stale saves return a conflict instead of overwriting another edit. Use **Reload saved
 settings** to discard the local draft and obtain the latest version. Business default
@@ -41,6 +41,19 @@ Verified screenshots: [desktop settings](docs/screenshots/settings-desktop.png),
 [mobile saved-hours preview](docs/screenshots/hours-preview-mobile.png).
 
 ## Local development
+
+### Notifications and cancellation waitlist
+
+Publish the **Booking page** to let verified customers book and join the waitlist.
+Customer bookings send confirmation/change/cancellation emails and a reminder
+24 hours ahead when booked early enough. Customers choose preferred dates/times,
+then accept a 15-minute offer when a matching opening becomes available.
+
+Compose starts Celery worker and scheduler services. Owners/managers can inspect
+delivery status on **Booking page**. See [notification operations](docs/NOTIFICATIONS.md)
+for retry guarantees, reminder policy, matching order and troubleshooting.
+Verified views: [desktop waitlist](docs/screenshots/waitlist-desktop.png),
+[mobile waitlist](docs/screenshots/waitlist-mobile.png).
 
 ### Configure staff, resources and services
 

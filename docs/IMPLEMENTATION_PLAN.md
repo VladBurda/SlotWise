@@ -3,9 +3,9 @@
 Work stops at every phase boundary for user approval. A phase can be implemented
 but still have explicit blocked verification; never treat a skipped gate as a pass.
 
-Current status (2026-11-27): **Phases 1–7 complete and verified** within the documented scope.
-Commits through `534ccca` are pushed; later calendar and customer portal work
-remains local pending agreement. See `PROGRESS.md` for acceptance evidence and
+Current status (2026-11-30): **Phases 1–8 complete and verified** within the documented scope.
+Commits through `c7c4e1d` are pushed; Phase 8 remains local pending agreement.
+See `PROGRESS.md` for acceptance evidence and
 remaining operational limitations.
 
 | Phase | Deliverable | Required gate |
@@ -119,3 +119,15 @@ Completed on 2026-11-21; see `PROGRESS.md` for results and architecture refineme
 - Verified: 107 backend tests, 54 frontend tests, 12 full-stack desktop/mobile checks,
   migration consistency, build/readiness and lint/type/format gates. New commits stay local.
 - Next phase: notifications and cancellation waitlist (Phase 8), after phase-boundary agreement.
+## Phase 8 milestones
+
+- Implemented: Celery/Redis dispatch, encrypted booking notices, confirmation/change/
+  cancellation templates, 24-hour reminders, recoverable leases and bounded retries.
+- Implemented: customer waitlist preferences, rotating matching, expiring offers,
+  atomic acceptance, ownership checks and safe UI retries.
+- Implemented: workspace-scoped delivery counts and recent-dispatch monitoring,
+  migration 0008, operational recovery documentation and desktop/mobile screenshots.
+- Verification evidence is recorded in `PROGRESS.md`. Stop before Phase 9 and wait
+  for explicit agreement before pushing the Phase 8 commit.
+- Passed: 117 backend tests, 56 frontend tests, 12 desktop/mobile browser checks,
+  migration consistency, production builds and lint/type/format checks.
