@@ -3,10 +3,15 @@ from uuid import UUID
 
 from fastapi import APIRouter, Header, Query, Request
 from sqlalchemy import select
+from starlette.concurrency import run_in_threadpool
 
 from slotwise.auth.dependencies import Current, Db
+from slotwise.auth.models import now
+from slotwise.core.errors import DomainError
 from slotwise.scheduling.bookings import BookingService
+from slotwise.scheduling.engine import SearchTooComplex
 from slotwise.scheduling.models import Appointment
+from slotwise.scheduling.optimization import RecommendationInput, Recommendations, recommend
 from slotwise.scheduling.schemas import (
     AvailabilityQuery,
     AvailabilityResult,
@@ -19,6 +24,29 @@ from slotwise.scheduling.schemas import (
 from slotwise.scheduling.service import SchedulingService
 
 router = APIRouter(prefix="/workspaces/{workspace_id}", tags=["Availability"])
+
+
+@router.post("/recommendations", response_model=Recommendations)
+async def recommendations(
+    workspace_id: UUID, data: RecommendationInput, request: Request, db: Db, current: Current
+) -> Recommendations:
+    service = BookingService(db, request.app.state.settings, current)
+    await service.access(workspace_id, {"owner", "manager"}, lock=True)
+    if data.query.exclude_booking_id:
+        row = await service.get(workspace_id, data.query.exclude_booking_id)
+        if row.status != "confirmed":
+            raise DomainError(409, "booking_cancelled", "Only active bookings can be rescheduled.")
+    if data.preferred_employee_id:
+        await service.item(workspace_id, "staff", data.preferred_employee_id)
+    for resource_id in set(data.preferred_resource_ids):
+        await service.item(workspace_id, "resources", resource_id)
+    snapshot = await service.snapshot(workspace_id, data.query, data.query.exclude_booking_id)
+    computed = now()
+    await db.commit()
+    try:
+        return await run_in_threadpool(recommend, snapshot, data, computed)
+    except (SearchTooComplex, ValueError) as error:
+        raise DomainError(422, "invalid_recommendations", str(error)) from error
 
 
 @router.get("/availability", response_model=AvailabilityResult)

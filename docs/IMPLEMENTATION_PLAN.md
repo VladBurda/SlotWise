@@ -3,8 +3,8 @@
 Work stops at every phase boundary for user approval. A phase can be implemented
 but still have explicit blocked verification; never treat a skipped gate as a pass.
 
-Current status (2026-11-30): **Phases 1–8 complete and verified** within the documented scope.
-Commits through `c7c4e1d` are pushed; Phase 8 remains local pending agreement.
+Current status (2026-11-30): **Phases 1–9 complete and verified** within the documented scope.
+Commits through `c7c4e1d` are pushed; Phases 8–9 remain local pending agreement.
 See `PROGRESS.md` for acceptance evidence and
 remaining operational limitations.
 
@@ -131,3 +131,13 @@ Completed on 2026-11-21; see `PROGRESS.md` for results and architecture refineme
   for explicit agreement before pushing the Phase 8 commit.
 - Passed: 117 backend tests, 56 frontend tests, 12 desktop/mobile browser checks,
   migration consistency, production builds and lint/type/format checks.
+## Phase 9 milestones
+
+- Implemented: OR-Tools CP-SAT ranking of feasible staff/time alternatives with
+  hard time windows and configurable gap, workload, resource and customer priorities.
+- Implemented: owner/manager API, editor controls, scored recommendations, earliest
+  baseline comparison, elapsed time, truncation and safe fallback.
+- Verified: 128 backend tests, 58 frontend tests, 12 desktop/mobile checks, lint/types,
+  production builds, synthetic quality/speed benchmarks and screenshots.
+- See `docs/OPTIMIZATION.md` for model boundaries and reproducibility. Stop before
+  Phase 10 analytics; commits remain local until push agreement.

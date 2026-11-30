@@ -258,7 +258,20 @@ test('configure staff, assets and services with qualified matches', async ({
     .fill(monday.toISOString().slice(0, 10));
   await page.getByRole('button', { name: 'Find available times' }).click();
   await page
-    .getByRole('group', { name: 'Available times' })
+    .getByRole('button', { name: 'Recommend times', exact: true })
+    .click();
+  const recommendations = page.getByRole('region', {
+    name: 'Scheduling recommendations',
+  });
+  await expect(recommendations.getByRole('status')).toContainText(
+    'Ranking complete',
+  );
+  if (process.env.SLOTWISE_OPTIMIZATION_CAPTURE === '1')
+    await recommendations.screenshot({
+      path: `../docs/screenshots/recommendations-${isMobile ? 'mobile' : 'desktop'}.png`,
+    });
+  await page
+    .getByRole('group', { name: 'Recommended times' })
     .getByRole('button')
     .first()
     .click();

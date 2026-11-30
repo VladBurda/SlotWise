@@ -2,10 +2,10 @@
 
 ## Status and scope
 
-Phases 1–8 implement infrastructure, identity, tenant permissions, business and
+Phases 1–9 implement infrastructure, identity, tenant permissions, business and
 catalog configuration, constrained appointment scheduling, calendar views/realtime,
-customer booking, durable email notifications and expiring waitlist offers.
-Optimization, analytics and release hardening remain later phases.
+customer booking, durable email notifications, expiring waitlist offers and bounded
+OR-Tools recommendations. Analytics and release hardening remain later phases.
 
 Phase 1 acceptance is verified on Ubuntu WSL2 with real Docker images, PostgreSQL,
 Redis and Nginx. See `PROGRESS.md` for exact tests and remaining nonblocking issues.

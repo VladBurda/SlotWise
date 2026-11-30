@@ -33,6 +33,7 @@ class Occupied:
     unit_id: UUID
     start: datetime
     end: datetime
+    appointment_id: UUID | None = None
 
     def __post_init__(self) -> None:
         if self.start.utcoffset() is None or self.end.utcoffset() is None:
@@ -152,6 +153,7 @@ def feasible_slots(
     budget: Budget | None = None,
     only_start: datetime | None = None,
     local_window: tuple[int, int] | None = None,
+    all_staff: bool = False,
 ) -> SearchResult:
     if now.utcoffset() is None:
         raise ValueError("Current time must be timezone-aware")
@@ -282,18 +284,18 @@ def feasible_slots(
         assigned = allocate(demands, free, budget)
         if assigned is None:
             continue
-        if len(result) == query.limit:
-            return SearchResult(tuple(result), True, tuple(sorted(warnings)))
-        employee_id = eligible[0]
-        result.append(
-            Slot(
-                starts_at=start,
-                ends_at=end,
-                occupied_from=left,
-                occupied_until=right,
-                employee_id=employee_id,
-                employee_unit_id=free[employee_id][0],
-                resources=assigned,
+        for employee_id in eligible if all_staff else eligible[:1]:
+            if len(result) == query.limit:
+                return SearchResult(tuple(result), True, tuple(sorted(warnings)))
+            result.append(
+                Slot(
+                    starts_at=start,
+                    ends_at=end,
+                    occupied_from=left,
+                    occupied_until=right,
+                    employee_id=employee_id,
+                    employee_unit_id=free[employee_id][0],
+                    resources=assigned,
+                )
             )
-        )
     return SearchResult(tuple(result), False, tuple(sorted(warnings)))

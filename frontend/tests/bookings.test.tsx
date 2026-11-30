@@ -6,6 +6,7 @@ import { api, ApiError } from '../src/features/account/api';
 import { BookingEditor } from '../src/features/bookings/BookingEditor';
 import { newItem } from '../src/features/catalog/contracts';
 import { localDay, slotLabel } from '../src/features/bookings/contracts';
+import { RecommendationsPanel } from '../src/features/bookings/RecommendationsPanel';
 
 vi.mock('../src/features/account/api', async (original) => ({
   ...(await original<typeof import('../src/features/account/api')>()),
@@ -41,6 +42,99 @@ const available = {
   warnings: [],
   reservation_aware: true,
 };
+
+test('recommendations only select an alternative and changing preferences clears it', async () => {
+  const ranked = { slot, score: 20, components: { gaps: 0 } };
+  vi.mocked(api)
+    .mockReset()
+    .mockResolvedValue({
+      slots: [ranked],
+      baseline: [ranked],
+      baseline_score: 20,
+      recommended_score: 20,
+      candidate_count: 12,
+      status: 'optimal',
+      truncated: false,
+      warnings: [],
+      timezone: 'Europe/Berlin',
+      elapsed_ms: 5,
+      solver_ms: 1,
+    });
+  const selected = vi.fn(),
+    reset = vi.fn();
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <RecommendationsPanel
+        workspaceId={id}
+        search={`service_id=${id}&location_id=${id}&start=2026-11-30&duration_minutes=30`}
+        items={[]}
+        locked={false}
+        onSelect={selected}
+        onReset={reset}
+      />
+    </QueryClientProvider>,
+  );
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Recommend times' }),
+  );
+  await userEvent.click(await screen.findByRole('button', { name: /Cost 20/ }));
+  expect(selected).toHaveBeenCalledWith(slot);
+  expect(
+    vi
+      .mocked(api)
+      .mock.calls.every(([path]) => path.endsWith('/recommendations')),
+  ).toBe(true);
+  await userEvent.clear(
+    screen.getByLabelText('Preferred start time (optional)'),
+  );
+  await userEvent.type(
+    screen.getByLabelText('Preferred start time (optional)'),
+    '14:00',
+  );
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('group', { name: 'Recommended times' }),
+    ).not.toBeInTheDocument(),
+  );
+  expect(reset).toHaveBeenCalled();
+});
+
+test('recommendation fallback is explained without claiming an optimum', async () => {
+  vi.mocked(api).mockReset().mockResolvedValue({
+    slots: [],
+    baseline: [],
+    baseline_score: 0,
+    recommended_score: 0,
+    candidate_count: 4,
+    status: 'fallback',
+    truncated: true,
+    warnings: [],
+    timezone: 'UTC',
+    elapsed_ms: 2,
+    solver_ms: 0,
+  });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RecommendationsPanel
+        workspaceId={id}
+        search={`service_id=${id}&location_id=${id}&start=2026-11-30&duration_minutes=30`}
+        items={[]}
+        locked={false}
+        onSelect={vi.fn()}
+        onReset={vi.fn()}
+      />
+    </QueryClientProvider>,
+  );
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Recommend times' }),
+  );
+  expect(await screen.findByText(/Ranking was unavailable/)).toBeVisible();
+  expect(screen.getByText(/500-option limit/)).toBeVisible();
+});
 function editor() {
   vi.mocked(api).mockReset();
   vi.mocked(api).mockResolvedValue(available);

@@ -4,9 +4,9 @@ Updated: 2026-11-30 (Europe/Berlin).
 
 ## Current status
 
-**Phases 1–8 are complete and verified within the documented boundaries.**
-Commits through `c7c4e1d` are pushed. Phase 8 notifications/waitlist remains local
-pending push agreement. Phase 9 optimization is next, after phase-boundary approval.
+**Phases 1–9 are complete and verified within the documented boundaries.**
+Commits through `c7c4e1d` are pushed. Phase 8 (`223802b`) and Phase 9 remain local
+pending push agreement. Phase 10 analytics is next, after phase-boundary approval.
 Phase 2 was authorized by the continuation request after closing the Phase 1 Docker gap.
 
 ## Phase 1 retained
@@ -565,3 +565,36 @@ SMTP can duplicate mail after a send-before-acknowledgement crash. Offers are no
 exclusive holds. Production mail setup, automatic failure replay, retention and
 external alert routing remain release work. Phase 9 has not started; push awaits
 explicit agreement.
+## Phase 9 scheduling recommendations
+
+Added an optional OR-Tools CP-SAT ranking layer and owner/manager recommendation
+API. Hard feasibility remains in the deterministic engine, which can now enumerate
+eligible staff alternatives without changing ordinary availability behavior.
+Recommendations respect a required local time window and configurable weights for
+gaps, staff workload, resource continuity, resource preference and customer time/
+staff preferences. The booking editor exposes these controls, baseline comparison,
+timing, truncation and fallback states, then uses normal review and booking writes.
+
+The scope is alternatives for one appointment, not automatic schedule rearrangement.
+There are at most 500 time/employee candidates, ten returned distinct starts and
+250 ms of solver time. Resource/unit choices remain canonical deterministic
+assignments. Local proxy costs, baseline rules and all boundaries are documented
+in `docs/OPTIMIZATION.md`. Existing bookings and booking constraints are unchanged.
+
+Verified: **128 backend tests**, **58 frontend tests**, **12 full-stack desktop/mobile
+browser checks**. The 11 optimizer-focused tests also passed independently, covering
+quality, gaps, workload, resources, DST, hard preferences, truncation, fallback,
+tenant isolation and live capacity revalidation. Ruff/format/mypy, TypeScript,
+ESLint and frontend formatting passed. Docker production images built and started.
+Desktop/mobile recommendation screenshots were captured and inspected.
+
+Synthetic ten-run benchmarks produced median calculation times of 16.51 ms for
+customer-time preference, 9.85 ms for workload, and 37.81 ms for a truncated weekly
+search. Recommended costs improved against the same-window earliest baseline in
+all three fixtures. Raw environment/results and the reproducible script are saved;
+these are not production request-latency or real-business improvement claims.
+
+The Windows host cannot load the installed OR-Tools native library. Import fallback
+was verified to keep the API available and return earliest options; Docker/Linux
+is the verified optimization runtime. No Windows system packages were changed.
+Phase 9 stops here; Phase 10 and pushing require further agreement.

@@ -312,3 +312,11 @@ owned booking without creating another appointment.
 `due`, `scheduled`, `failed`, `delivered`, `active_waitlist`, `worker_recent`. It
 exposes no recipients or encrypted payloads. See [operations](NOTIFICATIONS.md)
 for timing, delivery guarantees and retry limits.
+## Phase 9 recommendations
+
+`POST /api/v1/workspaces/{id}/recommendations` accepts a bounded availability query,
+hard daily time window, optional preferred time/staff/resources, weights and result
+count. Owner/manager-only, session/CSRF protected. Returns ranked feasible alternatives,
+an earliest-available baseline, costs, timing, solver status and truncation/warnings.
+The endpoint does not mutate appointments. Normal booking revalidates any selection.
+See [the exact contract and scoring definitions](OPTIMIZATION.md).

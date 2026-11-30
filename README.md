@@ -1,9 +1,10 @@
 # SlotWise
 
 Intelligent appointment and resource scheduling, built as a Python/TypeScript
-portfolio application. **Current scope: Phases 1–8**, including accounts, business
+portfolio application. **Current scope: Phases 1–9**, including accounts, business
 configuration, constrained scheduling, calendars, customer booking, email reminders
-and cancellation waitlists. Production release hardening remains a later phase.
+and cancellation waitlists, plus optional scheduling recommendations. Production
+release hardening remains a later phase.
 
 ![Phase 1 desktop foundation](docs/screenshots/foundation-desktop.png)
 
@@ -41,6 +42,14 @@ Verified screenshots: [desktop settings](docs/screenshots/settings-desktop.png),
 [mobile saved-hours preview](docs/screenshots/hours-preview-mobile.png).
 
 ## Local development
+
+### Scheduling recommendations
+
+After finding available times in the appointment editor, use **Find a better fit**.
+Set a required time window, optional customer/staff/resource preferences and priority
+weights, then select a recommendation and confirm normally. Results compare against
+earliest-available times and show calculation time. They never reserve capacity or
+move existing bookings. See [optimization rules and benchmarks](docs/OPTIMIZATION.md).
 
 ### Notifications and cancellation waitlist
 

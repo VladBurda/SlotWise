@@ -12,6 +12,7 @@ import {
   type Slot,
 } from './contracts';
 import { useBookingAction } from './useBookingAction';
+import { RecommendationsPanel } from './RecommendationsPanel';
 
 export function BookingEditor({
   workspaceId,
@@ -70,6 +71,9 @@ export function BookingEditor({
     setSelected(null);
     void cache.invalidateQueries({ queryKey: ['availability', workspaceId] });
     void cache.invalidateQueries({ queryKey: ['bookings', workspaceId] });
+    void cache.invalidateQueries({
+      queryKey: ['recommendations', workspaceId],
+    });
   });
   const names = new Map(items.map((i) => [i.id, i.data.name]));
   return (
@@ -282,6 +286,17 @@ export function BookingEditor({
             ))}
           </div>
         </>
+      )}
+      {search && (
+        <RecommendationsPanel
+          key={search}
+          workspaceId={workspaceId}
+          search={search}
+          items={items}
+          locked={action.locked}
+          onSelect={setSelected}
+          onReset={() => setSelected(null)}
+        />
       )}
       {selected && (
         <form

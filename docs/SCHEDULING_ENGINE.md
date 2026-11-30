@@ -2,7 +2,9 @@
 
 Booking-engine design specification. Phase 5 now implements configuration-based
 feasibility and transactional booking with PostgreSQL exclusion protection.
-The UI and broader lifecycle remain planned; no production performance claim is made.
+The booking UI, lifecycle, waitlist and recommendation layer are implemented through
+Phase 9; no production performance claim is made. See [optimization](OPTIMIZATION.md)
+for the implemented ranking contract, objective definitions and measurements.
 
 ## Domain contracts
 

@@ -67,7 +67,8 @@ class SchedulingService(CatalogService):
         if exclude is not None:
             blocks = blocks.where(Allocation.appointment_id != exclude)
         occupied = tuple(
-            Occupied(a.unit_id, a.starts_at, a.ends_at) for a in await self.db.scalars(blocks)
+            Occupied(a.unit_id, a.starts_at, a.ends_at, a.appointment_id)
+            for a in await self.db.scalars(blocks)
         )
         return Snapshot(service, location, policies, items, units, occupied)
 

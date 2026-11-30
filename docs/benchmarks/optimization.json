@@ -1,0 +1,40 @@
+{
+  "python": "3.13.18",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "ortools": "9.15.6755",
+  "cases": [
+    {
+      "case": "customer-time",
+      "runs": 10,
+      "median_ms": 16.505499999999998,
+      "p95_ms": 23.005,
+      "candidates": 310,
+      "truncated": false,
+      "status": "optimal",
+      "baseline_score": 13500,
+      "recommended_score": 900
+    },
+    {
+      "case": "workload",
+      "runs": 10,
+      "median_ms": 9.850000000000001,
+      "p95_ms": 10.593,
+      "candidates": 150,
+      "truncated": false,
+      "status": "optimal",
+      "baseline_score": 6000,
+      "recommended_score": 0
+    },
+    {
+      "case": "bounded-week",
+      "runs": 10,
+      "median_ms": 37.812,
+      "p95_ms": 43.192,
+      "candidates": 500,
+      "truncated": true,
+      "status": "optimal",
+      "baseline_score": 7200,
+      "recommended_score": 1590
+    }
+  ]
+}
