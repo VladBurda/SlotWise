@@ -329,3 +329,12 @@ Owner/manager endpoints under `/api/v1/workspaces/{id}`:
 `start`/`end` dates and optional location/employee/service/resource UUID filters.
 Outcome writes require version, completed/no_show status and UUID Idempotency-Key.
 See [formulas, authorization, limits and retry behavior](ANALYTICS.md).
+
+## Phase 11 operational behavior
+
+HTTP responses handled by the application carry a generated X-Request-ID, correlated
+with structured route-template/status/timing logs. Unhandled server errors may be
+produced outside this middleware. Raw request values are not application log fields.
+Public/auth rate-limit buckets use matched route templates, so changing a workspace
+slug does not obtain a new budget. Production disables interactive API documentation.
+See DEPLOYMENT.md for proxy scope and release prerequisites.

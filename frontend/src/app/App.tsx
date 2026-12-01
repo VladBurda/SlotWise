@@ -37,9 +37,6 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div className="app-shell">
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
       <aside
         className={menuOpen ? 'sidebar open' : 'sidebar'}
         aria-label="Main navigation"
@@ -73,21 +70,15 @@ export default function App() {
                 {name}
               </a>
             ) : (
-              <div
-                key={name}
-                className="nav-item planned"
-                aria-disabled="true"
-                title={`Planned for Phase ${phase}`}
-              >
+              <a key={name} className="nav-item" href="/app">
                 <Icon size={19} />
                 <span>{name}</span>
-                <span className="nav-phase">P{phase}</span>
-              </div>
+              </a>
             ),
           )}
         </nav>
         <div className="sidebar-bottom">
-          <span className="badge success">Phase 1 · Foundation</span>
+          <span className="badge success">Appointments and resources</span>
           <p>
             Good scheduling starts
             <br />
@@ -126,7 +117,7 @@ export default function App() {
             <a href="/account/register">Create account</a>
           </span>
         </header>
-        <main id="main">
+        <main id="main" tabIndex={-1}>
           <div className="page-heading">
             <div>
               <p className="eyebrow">YOUR SCHEDULING WORKSPACE</p>
@@ -138,7 +129,7 @@ export default function App() {
               <p>A shared home for your people, resources, and appointments.</p>
             </div>
             <span className="version-tag">
-              FOUNDATION <strong>v0.1</strong>
+              SLOTWISE <strong>v0.1</strong>
             </span>
           </div>
           <section className="welcome-card" aria-labelledby="welcome-title">
@@ -150,13 +141,13 @@ export default function App() {
                 The right resources.
               </h2>
               <p>
-                Your workspace foundation is in place. Create a secure account,
-                set up your workspace, and invite your team.
+                Find times that fit your team and equipment. Manage bookings,
+                offer cancelled slots, and understand your available capacity.
               </p>
               <Button asChild variant="outline">
-                <a href="/api/docs" target="_blank" rel="noreferrer">
+                <a href="/app">
                   <BookOpen size={16} />
-                  Explore the API
+                  Open your workspace
                 </a>
               </Button>
             </div>
@@ -250,13 +241,13 @@ export default function App() {
               <CalendarDays />
               <span>
                 <strong>Correctness comes first</strong>
-                <small>Transactional booking is the next foundation</small>
+                <small>Bookings validated against shared capacity</small>
               </span>
             </div>
           </section>
           <footer>
             SlotWise <span>Thoughtful scheduling. Built step by step.</span>
-            <span>Phase 1 · No booking data yet</span>
+            <span>People, resources, and appointments in sync</span>
           </footer>
         </main>
       </div>

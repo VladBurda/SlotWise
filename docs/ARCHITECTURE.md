@@ -2,10 +2,11 @@
 
 ## Status and scope
 
-Phases 1–9 implement infrastructure, identity, tenant permissions, business and
+Phases 1–11 implement infrastructure, identity, tenant permissions, business and
 catalog configuration, constrained appointment scheduling, calendar views/realtime,
 customer booking, durable email notifications, expiring waitlist offers and bounded
-OR-Tools recommendations. Analytics and release hardening remain later phases.
+OR-Tools recommendations, analytics and local release hardening. Production
+deployment prerequisites remain explicit in `docs/DEPLOYMENT.md`.
 
 Phase 1 acceptance is verified on Ubuntu WSL2 with real Docker images, PostgreSQL,
 Redis and Nginx. See `PROGRESS.md` for exact tests and remaining nonblocking issues.
@@ -22,13 +23,12 @@ flowchart LR
   Outbox --> Worker[Celery workers]
   Worker -.-> Mail[Email provider / Mailpit]
   Worker -.-> Redis
-  Redis -. future pub-sub .-> WS[Authenticated WebSockets]
-  WS -. invalidation .-> Browser
+  API -- authenticated SSE revision signals --> Browser
   API -. pure constraints .-> Scheduling[Deterministic scheduling domain]
   Scheduling -. feasible candidates .-> Optimization[Optional OR-Tools ranking]
 ```
 
-Solid edges are foundation dependencies. Dashed edges are planned. No deployment
+Edges describe the implemented data flow, including background work. No deployment
 requires a distributed transaction or a new microservice.
 
 ## Boundaries

@@ -16,6 +16,13 @@ const modes: AccountMode[] = [
 export function AppRoutes() {
   return (
     <BrowserRouter>
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={() => document.getElementById('main')?.focus()}
+      >
+        Skip to content
+      </a>
       <Routes>
         <Route path="/" element={<App />} />
         <Route path="/app" element={<WorkspacePage />} />

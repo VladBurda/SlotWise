@@ -17,7 +17,7 @@ from slotwise.business.routes import router as business_router
 from slotwise.catalog.routes import router as catalog_router
 from slotwise.core.config import Settings, get_settings
 from slotwise.core.errors import DomainError
-from slotwise.core.logging import configure_logging
+from slotwise.core.logging import RequestLoggingMiddleware, configure_logging
 from slotwise.notifications.mail import mail_loop
 from slotwise.notifications.monitoring import router as notifications_router
 from slotwise.notifications.waitlist import router as waitlist_router
@@ -145,6 +145,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(tenant_router, prefix="/api/v1")
     app.include_router(business_router, prefix="/api/v1")
     app.include_router(catalog_router, prefix="/api/v1")
+    app.add_middleware(RequestLoggingMiddleware)
     return app
 
 

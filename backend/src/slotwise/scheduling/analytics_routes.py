@@ -54,7 +54,9 @@ async def report(
             "Choose a shorter date range; analytics supports 10,000 appointments per report.",
         )
     catalog = list(
-        await db.scalars(select(CatalogItem).where(CatalogItem.workspace_id == workspace_id))
+        await db.scalars(
+            select(CatalogItem).where(CatalogItem.workspace_id == workspace_id).limit(1001)
+        )
     )
     if len(catalog) > 1000:
         raise DomainError(
@@ -63,10 +65,10 @@ async def report(
             "This workspace exceeds the current 1,000-item analytics limit.",
         )
     items = list(await service.views(workspace_id, catalog))
-    locations = [
-        await service.location_view(loc)
-        for loc in await db.scalars(select(Location).where(Location.workspace_id == workspace_id))
-    ]
+    location_rows = list(
+        await db.scalars(select(Location).where(Location.workspace_id == workspace_id))
+    )
+    locations = await service.location_views(workspace_id, location_rows)
     units: dict[UUID, set[UUID]] = {}
     for unit in await db.scalars(
         select(CapacityUnit).where(

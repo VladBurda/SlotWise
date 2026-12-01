@@ -159,7 +159,7 @@ function Portal({ slug }: { slug: string }) {
     void history.refetch();
   };
   return (
-    <main className="public-portal">
+    <main id="main" tabIndex={-1} className="public-portal">
       <header className="workspace-toolbar">
         <Link to="/" className="brand">
           SlotWise

@@ -7,6 +7,14 @@ test('foundation loads and mobile navigation works', async ({
     route.fulfill({ json: { status: 'ready', database: true, redis: true } }),
   );
   await page.goto('/');
+  if (!isMobile) {
+    await page.keyboard.press('Tab');
+    await expect(
+      page.getByRole('link', { name: 'Skip to content' }),
+    ).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+  }
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByText('Connected', { exact: true })).toHaveCount(3);
   if (isMobile) {

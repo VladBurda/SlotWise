@@ -5,7 +5,9 @@ This is the target normalized design. Phase 1 migrates `btree_gist`; Phase 2 rev
 invitations, audit_logs and auth_mail. Phase 3 revision `0003` adds business_profiles,
 locations, opening_rules, operating_exceptions and exception_windows. Phase 4 revision
 `0004` adds catalog_items, catalog_links, service_locations, service_requirements and
-capacity_units. Booking tables remain planned. See the concrete Phase 4 mapping below.
+capacity_units. Revisions 0005–0009 add bookings and allocations, calendar revisions,
+customer ownership, notification/waitlist persistence and attendance outcomes.
+See the concrete mappings below.
 
 Identity records use UUID keys and UTC timestamptz. Email and workspace slug are
 unique. Membership uses composite `(workspace_id,user_id)` primary key. Invitations

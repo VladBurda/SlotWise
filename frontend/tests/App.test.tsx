@@ -31,7 +31,9 @@ test('renders real dependency status without booking metrics', async () => {
     'A little more organized.',
   );
   expect(await screen.findAllByText('Connected')).toHaveLength(3);
-  expect(screen.getByText('Phase 1 · No booking data yet')).toBeInTheDocument();
+  expect(
+    screen.getByText('People, resources, and appointments in sync'),
+  ).toBeInTheDocument();
 });
 test('shows a partial dependency outage and supports retry', async () => {
   const fetch = vi

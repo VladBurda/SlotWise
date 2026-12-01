@@ -4,9 +4,10 @@ Updated: 2026-12-01 (Europe/Berlin).
 
 ## Current status
 
-**Phases 1–10 are implemented within the documented boundaries.**
-Commits through Phase 9 (`dbab5fa`) are pushed. Phase 10 remains local pending
-push agreement. Phase 11 release hardening is next, after phase-boundary approval.
+**Phases 1–11 are implemented within the documented portfolio scope.**
+Commits through Phase 9 (`dbab5fa`) are pushed. Phase 10 (`6043639`) and Phase 11
+remain local pending push agreement. No production deployment or release tag has
+been published. See Phase 11 evidence below for review and deployment limitations.
 Phase 2 was authorized by the continuation request after closing the Phase 1 Docker gap.
 
 ## Phase 1 retained
@@ -621,3 +622,51 @@ passed. Ruff/format/mypy, TypeScript, ESLint, Prettier, production Compose build
 Alembic consistency passed. Screenshot review caught mobile grid overflow after the
 first browser run; the grid was corrected and the viewport assertion strengthened.
 The corrected desktop/mobile analytics flows both passed, including strict viewport-width checks; final screenshots were inspected.
+
+## Phase 11 portfolio release readiness
+
+Added a local-only, repeat-protected auto-service seed with 240 appointments,
+50 synthetic customer names, 2 locations, 8 staff, 5 bays, 3 diagnostic devices and
+12 services. Booking services build real reservations, cancellations and attendance
+history, with leave and maintenance. The seed validates its demo login and refuses
+production; it never replaces existing data. The local demo account is documented.
+
+Added structured HTTP correlation/status/timing logs that omit raw request values,
+route-template rate-limit buckets to prevent slug-based budget/cardinality bypass,
+and batched analytics schedule queries. A focused manual source review is recorded
+in docs/SECURITY_REVIEW.md. The managed security tool failed to launch with a Python
+error, so there is no completed managed scan or independent security certification.
+
+Added shared keyboard skip navigation, corrected outdated landing-page labels,
+reviewed responsive demo screenshots, and documented accessibility boundaries.
+Added a standalone production Compose topology, configuration checks, deployment/
+rollback/monitoring instructions and a non-destructive backup restore rehearsal.
+Rewrote the README and updated architecture/ER context, release notes and CI gates.
+
+Verification: 148 backend tests passed in the full Docker run; the later rate-limit
+regression and four portal tests passed, then all four final demo/rate/log tests
+passed, including a real demo login. This covers 149 backend tests across those runs.
+All 60 frontend tests passed. The 12 existing desktop/mobile browser checks passed;
+the two demo checks initially found a rejected .test email fixture, then passed
+with a validated reserved example.com address. Types, lint, formatting, migration
+consistency, Compose builds/readiness and production topology validation passed.
+
+The restore rehearsal matched five tables and migration 0009 in a new temporary
+database, then removed only that database. Analytics benchmark: 240 appointments,
+2 locations, ten calls, median 78.45 ms, maximum 133.222 ms and 12 SELECTs. Batching
+reduced location schedule queries from six to three. Raw samples are committed;
+these are local service timings, not production throughput claims.
+
+Boundaries: no public deployment, real SMTP/TLS verification, dependency advisory
+scan, penetration test or accessibility certification. Production secrets, external
+alerting, off-host backups and real-data retention decisions remain operator work.
+No external release or push was requested for this phase. Further work awaits the
+next user instruction; see docs/RELEASE.md and docs/DEPLOYMENT.md.
+
+Final deployment smoke testing exposed Nginx retaining the old API container IP.
+The proxy now uses Docker DNS with a shared dynamic upstream and a five-second
+cache. A regression script forces the API onto a different address while leaving
+Nginx running, then verifies API/UI readiness; CI runs the same check. Screenshot
+review also tightened the hidden skip-link style so full-page captures do not show
+an offscreen fixed link. Final focused browser results are recorded in RELEASE.md.
+Final focused proxy/keyboard/demo checks passed (eight browser cases across runs); initial connection-refused attempts were due to WSL startup. Screenshots were inspected. API IP-change recovery passed without restarting Nginx.

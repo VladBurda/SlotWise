@@ -58,10 +58,13 @@ jobs:
         with:
           node-version: '22'
       - run: docker compose config --quiet
+      - run: python infra/check_release_config.py
       - run: docker compose up --build --wait --wait-timeout 240
       - run: docker compose exec -T backend .venv/bin/alembic check
       - run: python infra/check_stack.py
+      - run: bash infra/check_recreate.sh
       - run: docker compose --profile test run --build --rm test
+      - run: docker compose exec -T backend .venv/bin/python -m slotwise.demo --local-demo --start 2026-11-16
       - run: pnpm install --frozen-lockfile
         working-directory: frontend
       - run: pnpm exec playwright install --with-deps chromium
@@ -70,6 +73,8 @@ jobs:
         working-directory: frontend
         env:
           SLOTWISE_FULL_STACK: '1'
+          SLOTWISE_DEMO_CAPTURE: '1'
+      - run: bash infra/restore_check.sh
       - if: failure()
         run: docker compose logs --no-color
       - if: always()

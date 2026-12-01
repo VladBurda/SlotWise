@@ -3,8 +3,8 @@
 Work stops at every phase boundary for user approval. A phase can be implemented
 but still have explicit blocked verification; never treat a skipped gate as a pass.
 
-Current status (2026-12-01): **Phases 1–10 implemented** within the documented scope.
-Commits through `dbab5fa` are pushed; Phase 10 remains local pending agreement.
+Current status (2026-12-01): **Phases 1–11 implemented** within the documented portfolio scope.
+Commits through `dbab5fa` are pushed; Phases 10–11 remain local pending agreement.
 See `PROGRESS.md` for acceptance evidence and
 remaining operational limitations.
 
@@ -150,3 +150,15 @@ Completed on 2026-11-21; see `PROGRESS.md` for results and architecture refineme
   accessible metric data and formula-protected aggregate CSV export.
 - Evidence and remaining boundaries: `PROGRESS.md` and `docs/ANALYTICS.md`.
 - Stop before Phase 11; the Phase 10 commit awaits agreement to push.
+
+## Phase 11 milestones
+
+- Implemented: focused source review and route-bucket hardening, structured request
+  logs, keyboard skip navigation and responsive demo walkthroughs.
+- Implemented: synthetic local seed, repeatable analytics measurements, batched
+  location schedules and expanded full-stack CI coverage.
+- Implemented: production topology validation, non-destructive restore rehearsal,
+  deployment/rollback instructions, portfolio README and release evidence.
+- Verification and limits: PROGRESS.md, docs/RELEASE.md, docs/SECURITY_REVIEW.md.
+- Portfolio phase stops here. Public deployment, release publication and push are
+  separate actions; the local commits await user agreement.

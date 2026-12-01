@@ -1,0 +1,84 @@
+# Standalone deployment behind a TLS reverse proxy; never combine with local Compose.
+name: slotwise-production
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: slotwise
+      POSTGRES_DB: slotwise
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a unique database password}
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U slotwise -d slotwise"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis_data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: ./backend
+    command: [".venv/bin/alembic", "upgrade", "head"]
+    environment: &environment
+      SLOTWISE_ENVIRONMENT: production
+      SLOTWISE_DATABASE_URL: ${SLOTWISE_DATABASE_URL:?Set the asyncpg database URL}
+      SLOTWISE_REDIS_URL: redis://redis:6379/0
+      SLOTWISE_PUBLIC_URL: ${SLOTWISE_PUBLIC_URL:?Set the HTTPS public URL}
+      SLOTWISE_TRUSTED_ORIGINS: ${SLOTWISE_TRUSTED_ORIGINS:?Set a JSON array of HTTPS origins}
+      SLOTWISE_CORS_ORIGINS: ${SLOTWISE_TRUSTED_ORIGINS}
+      SLOTWISE_MAIL_SECRET: ${SLOTWISE_MAIL_SECRET:?Set at least 32 random characters}
+      SLOTWISE_SMTP_HOST: ${SLOTWISE_SMTP_HOST:?Set an SMTP host}
+      SLOTWISE_SMTP_PORT: ${SLOTWISE_SMTP_PORT:-587}
+      SLOTWISE_SMTP_STARTTLS: 'true'
+      SLOTWISE_SMTP_USERNAME: ${SLOTWISE_SMTP_USERNAME:?Set SMTP username}
+      SLOTWISE_SMTP_PASSWORD: ${SLOTWISE_SMTP_PASSWORD:?Set SMTP password}
+      SLOTWISE_MAIL_FROM: ${SLOTWISE_MAIL_FROM:?Set a verified sender}
+    depends_on:
+      postgres: { condition: service_healthy }
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      <<: *environment
+      SLOTWISE_MAIL_WORKER_ENABLED: 'true'
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", ".venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 10
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      backend: { condition: service_healthy }
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    environment: *environment
+    command: [".venv/bin/celery", "-A", "slotwise.notifications.tasks:app", "worker", "--loglevel=WARNING", "--concurrency=2"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+  beat:
+    build: ./backend
+    restart: unless-stopped
+    environment: *environment
+    command: [".venv/bin/celery", "-A", "slotwise.notifications.tasks:app", "beat", "--loglevel=WARNING", "--schedule=/tmp/celerybeat-schedule"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+volumes:
+  postgres_data:
+  redis_data:

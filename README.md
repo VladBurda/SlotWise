@@ -1,268 +1,159 @@
 # SlotWise
 
-Intelligent appointment and resource scheduling, built as a Python/TypeScript
-portfolio application. **Current scope: Phases 1–10**, including accounts, business
-configuration, constrained scheduling, calendars, customer booking, email reminders
-and cancellation waitlists, scheduling recommendations and analytics. Production
-release hardening remains a later phase.
+Appointment scheduling that accounts for staff, working hours, equipment and shared
+capacity. A Python/TypeScript portfolio application with transactional bookings,
+customer self-service, waitlists, scheduling recommendations and business analytics.
 
-![Phase 1 desktop foundation](docs/screenshots/foundation-desktop.png)
+![Auto Service Center analytics](docs/screenshots/demo-analytics-desktop.png)
 
-The screenshot uses the verified Docker stack with PostgreSQL and Redis connected.
-[Mobile screenshot](docs/screenshots/foundation-mobile.png).
+[Mobile analytics](docs/screenshots/demo-analytics-mobile.png) ·
+[Calendar](docs/screenshots/demo-calendar-desktop.png) ·
+[Release evidence](docs/RELEASE.md) · [Progress](PROGRESS.md)
 
-Phase 2 screenshots from the real account lifecycle tests:
-[desktop workspace](docs/screenshots/workspace-desktop.png),
-[mobile workspace](docs/screenshots/workspace-mobile.png),
-[desktop login](docs/screenshots/login-desktop.png),
-[mobile login](docs/screenshots/login-mobile.png).
+## What it does
 
-## Business configuration
+- Separate workspaces with verified accounts, invitations and role-based permissions.
+- Locations, holidays, split hours, staff leave, qualifications, equipment maintenance,
+  capacity units, resource pools and service requirements.
+- Deterministic availability and atomic booking, cancellation and rescheduling with
+  version checks, idempotent retries and PostgreSQL exclusion constraints.
+- Day/week/month/agenda calendars, staff/resource timelines, reviewed drag/resize
+  changes and authenticated live invalidation with reconnect recovery.
+- Published customer booking pages, one-use email access, owned booking history,
+  reminders and expiring cancellation-waitlist offers.
+- Optional OR-Tools recommendations with explicit preferences, baseline comparisons
+  and a safe earliest-available fallback.
+- Recorded attendance, eligible-time utilization, estimated revenue, Recharts and
+  filtered CSV exports with formula-prefix protection.
 
-After signing in and verifying your email, select a workspace and open **Business
-settings**. Owners can update the business profile, contact fields, booking defaults,
-locations, weekly opening hours and dated holidays/special hours. Managers can review
-settings. Employees/customers cannot access internal configuration.
+## Run locally
 
-Each location has its own IANA zone. Weekly dates without intervals are closed;
-special hours replace the whole date and holidays close it. Split overnight hours
-across two weekdays and use 24:00 only for an ending boundary. Deactivate locations
-instead of deleting their configuration. Save first, then use the seven-day preview
-to inspect actual local offsets across DST transitions. The preview shows operating
-hours, not bookable appointments. Use the booking screen to search feasible slots.
+Requires Docker Engine with Compose. The frontend development toolchain uses Node
+22.12+ and pnpm 10.11.0; the backend uses uv and Python 3.13.
 
-Stale saves return a conflict instead of overwriting another edit. Use **Reload saved
-settings** to discard the local draft and obtain the latest version. Business default
-zone changes leave existing locations unchanged. Holidays are explicit dated entries;
-there is no automatic national calendar import.
-
-Verified screenshots: [desktop settings](docs/screenshots/settings-desktop.png),
-[mobile settings](docs/screenshots/settings-mobile.png),
-[desktop saved-hours preview](docs/screenshots/hours-preview-desktop.png),
-[mobile saved-hours preview](docs/screenshots/hours-preview-mobile.png).
-
-## Local development
-
-### Analytics and attendance
-
-Owners/managers can record completed/no-show outcomes for ended appointments and
-open **Analytics** for appointment trends, rates, estimated revenue and staff/resource
-utilization. Apply date, location, employee, service and resource filters or download
-CSV. Utilization uses current eligible working time; revenue is booked value, not
-payments. See [metric definitions and boundaries](docs/ANALYTICS.md).
-Verified views: [desktop analytics](docs/screenshots/analytics-desktop.png) and
-[mobile analytics](docs/screenshots/analytics-mobile.png).
-
-### Scheduling recommendations
-
-After finding available times in the appointment editor, use **Find a better fit**.
-Set a required time window, optional customer/staff/resource preferences and priority
-weights, then select a recommendation and confirm normally. Results compare against
-earliest-available times and show calculation time. They never reserve capacity or
-move existing bookings. See [optimization rules and benchmarks](docs/OPTIMIZATION.md).
-
-### Notifications and cancellation waitlist
-
-Publish the **Booking page** to let verified customers book and join the waitlist.
-Customer bookings send confirmation/change/cancellation emails and a reminder
-24 hours ahead when booked early enough. Customers choose preferred dates/times,
-then accept a 15-minute offer when a matching opening becomes available.
-
-Compose starts Celery worker and scheduler services. Owners/managers can inspect
-delivery status on **Booking page**. See [notification operations](docs/NOTIFICATIONS.md)
-for retry guarantees, reminder policy, matching order and troubleshooting.
-Verified views: [desktop waitlist](docs/screenshots/waitlist-desktop.png),
-[mobile waitlist](docs/screenshots/waitlist-mobile.png).
-
-### Configure staff, resources and services
-
-Open **Scheduling setup** in a verified owner or manager workspace:
-
-1. Create locations and opening hours in **Business settings**.
-2. Add **Skills**, then **Staff** profiles with qualifications, expiry dates,
-   capacity, weekly hours, breaks, dated exceptions and approved leave.
-3. Add **Resources** with a location, type, capacity, attributes, availability and
-   maintenance. Group interchangeable assets into **Resource pools**.
-4. Add **Services** with duration bounds, price, buffers, locations, required skills,
-   eligible staff and resource requirements. Empty staff/resource selections allow
-   all otherwise eligible candidates; skill requirements always apply.
-5. Save, then use the seven-day staff/resource preview or **Check staff and resources**
-   for a service. These inspect configuration; they do not reserve appointments.
-
-Resource quantity means distinct assets; units per asset means simultaneous capacity.
-Deactivate records to preserve configuration and stable capacity-unit IDs. A stale
-save keeps your draft and asks you to reload. Staff job titles do not grant account
-permissions. Time off and maintenance use explicit UTC inputs; previews display the
-location's IANA zone. Staff profiles currently belong to one location.
-
-Screenshots: [staff desktop](docs/screenshots/staff-desktop.png),
-[staff mobile](docs/screenshots/staff-mobile.png),
-[service desktop](docs/screenshots/service-desktop.png),
-[service mobile](docs/screenshots/service-mobile.png).
-
-### Start the stack
-
-Prerequisites: Docker Engine/Desktop with Compose v2, Python 3.13, uv 0.13.6,
-Node 22.12+ and pnpm 10.11.0. With Node installed, enable pnpm using
-`corepack enable` and `corepack prepare pnpm@10.11.0 --activate`.
-
-From the repository root (PowerShell):
-
-```powershell
-Copy-Item .env.example .env
-docker compose up --build --wait --wait-timeout 240
+```sh
+docker compose up --build --wait
 ```
 
-Open [workspace](http://localhost:5173), [API docs](http://localhost:8000/api/docs),
-and [Mailpit](http://localhost:8025). Compose runs migrations before starting the API.
-Use `docker compose logs -f` for diagnostics and `docker compose down` to stop while
-preserving database volumes. `docker compose down --volumes` deletes local data.
+Open [SlotWise](http://localhost:5173), [Mailpit](http://localhost:8025) and
+[API documentation](http://localhost:5173/api/docs). Register, verify through Mailpit,
+then create a workspace. All local email stays in Mailpit. The stack binds published
+ports to loopback. `docker compose down` stops it while retaining database volumes.
 
-### Try the account flow
+For the populated local demonstration:
 
-1. Open [Create account](http://localhost:5173/account/register) and register with a
-   synthetic address (for example, `your-demo@example.com`) and a 12+ character password.
-2. Open Mailpit and follow the verification link, then sign in at
-   [Sign in](http://localhost:5173/account/login).
-3. Create a workspace at [Your workspaces](http://localhost:5173/app). Invite a second
-   synthetic address; register/verify that account in another browser profile and
-   reopen its invitation email to accept.
-4. Owners can change roles, revoke invites and remove members. The last owner cannot
-   be removed or demoted. Workspace switching preserves separate membership roles.
-5. Use “Forgot password?” to receive a one-hour reset link; resetting signs out all
-   existing sessions for that account. Invite links expire after seven days.
+```sh
+docker compose exec -T backend .venv/bin/python -m slotwise.demo --local-demo --start 2026-11-16
+```
 
-All Compose email goes to local Mailpit. There are no seeded/shared login credentials.
-Open the full email link including its fragment; account pages remove bearer tokens
-from history on arrival. If an invitation requires login, sign in and reopen the
-original invitation email. No token is stored in localStorage or sessionStorage.
+Sign in as **owner@demo.example.com** with **Local-demo-only-42!**. These credentials
+are public and for the local demo only. The seed refuses production and repeat runs.
+It creates 240 appointments, 50 synthetic customer names, 2 locations, 8 staff,
+5 repair bays, 3 diagnostic devices and 12 services. Use analytics dates
+2026-11-16–2026-12-11. [Demo lifecycle and boundaries](docs/RELEASE.md#demo).
 
-The account mail worker is enabled in Compose. With a local Python backend, copy the
-updated backend/.env.example, including SLOTWISE_MAIL_WORKER_ENABLED=true. Production
-requires an explicit mail-encryption secret, HTTPS trusted/public origins, and your
-SMTP configuration; development defaults are not deployment credentials.
-
-### This Windows machine: Docker in Ubuntu WSL2
-
-Docker Engine and Compose are installed inside the existing Ubuntu distribution.
-Docker Desktop is not required, and `docker` is not on the Windows PATH. From this
-repository in PowerShell, use:
+On the development Windows machine, Docker runs inside Ubuntu WSL2. Run Docker
+commands from that shell, or use:
 
 ```powershell
 wsl -d Ubuntu -u root -- bash -lc 'cd /mnt/c/Vlad/python/SceduleManagementApp && docker compose up --build'
-wsl -d Ubuntu -u root -- bash -lc 'cd /mnt/c/Vlad/python/SceduleManagementApp && docker compose ps'
 ```
 
-Keep that attached terminal open while using the app. This WSL host shuts down idle
-distributions even when Docker is managed by systemd; an attached Compose process
-keeps the session active. Use a second terminal for checks. The web URLs above are
-reachable from Windows. Run database integration tests inside
-Compose; direct Windows Python connections to the WSL-published database/Redis ports
-were unreliable on this host. No Docker group membership changes were made. To stop
-the project while retaining data, use the same WSL prefix with `docker compose down`.
+Keep an attached Compose/log terminal open if the host shuts down idle WSL sessions.
+Database integration tests run reliably inside Docker on this host.
 
-Docker was installed through the [official Ubuntu repository](https://docs.docker.com/engine/install/ubuntu/).
+For hot reload, start only `postgres redis mailpit` in Compose. In `backend/`, copy
+`.env.example` to `.env`, run `uv sync --frozen`, `uv run alembic upgrade head`, then
+`uv run uvicorn slotwise.main:app --reload --no-access-log`. In `frontend/`, run
+`pnpm install --frozen-lockfile` and `pnpm dev`. Vite proxies `/api` to port 8000.
+Keep environment files untracked; development credentials are not deployment secrets.
 
-For hot reload, run only dependencies with `docker compose up -d postgres redis mailpit`,
-then start the backend and frontend in separate terminals:
+## Architecture
 
-```powershell
-cd backend
-Copy-Item .env.example .env
-uv sync --frozen --python 3.13
-uv run alembic upgrade head
-uv run uvicorn slotwise.main:app --reload --no-access-log
+```mermaid
+flowchart LR
+  UI[React / TypeScript] --> Proxy[Nginx / TLS ingress]
+  Proxy --> API[FastAPI]
+  API --> PG[(PostgreSQL)]
+  API --> Redis[(Redis rate limits)]
+  API --> Engine[Deterministic feasibility]
+  Engine --> Solver[Optional CP-SAT ranking]
+  PG --> Worker[Celery outbox / waitlist worker]
+  Redis --> Worker
+  Worker --> SMTP[SMTP / local Mailpit]
+  API -- authenticated SSE invalidation --> UI
 ```
 
-```powershell
-cd frontend
-pnpm install --frozen-lockfile
-pnpm dev
-```
+PostgreSQL owns durable state. Availability is advisory: each booking rechecks the
+live schedule inside a workspace-locked transaction, allocates specific capacity
+units, and commits its audit event and idempotency receipt together. A GiST exclusion
+constraint rejects overlapping time ranges for the same unit even if application
+validation misses a conflict. The lock favors correctness over within-tenant write
+throughput. Retries reuse their original command and key. This is the short
+[interview explanation](docs/SCHEDULING_ENGINE.md) of the concurrency strategy.
 
-Vite proxies `/api` to port 8000. `API_PROXY_TARGET` overrides that development proxy
-target. Without PostgreSQL/Redis, the frontend and API can still run: liveness is 200
-and readiness is 503, which the UI displays honestly. No seeded accounts exist yet.
-Root `.env` configures Compose; `backend/.env` configures local Python. Keep both
-untracked. Local password defaults are for loopback-only development; URL-encode any
-reserved characters if changing credentials interpolated into a database URL.
+| Area | Documentation |
+| --- | --- |
+| Components and trust boundaries | [Architecture](docs/ARCHITECTURE.md) |
+| Tables, constraints and ER diagram | [Database design](docs/DATABASE_DESIGN.md) |
+| Endpoints and authorization | [API design](docs/API_DESIGN.md) |
+| Feasibility and concurrency | [Scheduling engine](docs/SCHEDULING_ENGINE.md) |
+| Optimization and measurements | [Recommendations](docs/OPTIMIZATION.md) |
+| Email, retries and waitlists | [Notifications](docs/NOTIFICATIONS.md) |
+| Metric formulas and attendance | [Analytics](docs/ANALYTICS.md) |
+| Deployment, logs and recovery | [Deployment](docs/DEPLOYMENT.md) |
+| Review coverage and limitations | [Security review](docs/SECURITY_REVIEW.md) |
 
-## Checks
+## Verification
 
-```powershell
-cd backend
+```sh
+# backend/
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy src
 uv run pytest
-uv run alembic upgrade head --sql
-```
 
-```powershell
-cd frontend
+# frontend/
 pnpm lint
 pnpm format:check
 pnpm build
 pnpm test
 pnpm exec playwright install chromium
-pnpm test:e2e
+
+# repository root, Docker environment
+docker compose run --build --rm test
+docker compose exec -T backend .venv/bin/alembic check
+python3 infra/check_stack.py
+python3 infra/check_release_config.py
+bash infra/restore_check.sh
 ```
 
-The Playwright shell tests intercept health responses to test UI behavior. The
-additional full-stack tests use real responses, require the built Compose stack,
-and verify the Nginx frontend, health, refresh, and Swagger documentation on desktop
-and mobile. To run the complete acceptance gate after starting Compose:
+Run full browser tests from `frontend/` with `SLOTWISE_FULL_STACK=1`; add
+`SLOTWISE_DEMO_CAPTURE=1` after seeding to include the demo and update its screenshots.
+In PowerShell: `$env:SLOTWISE_FULL_STACK='1'; pnpm test:e2e`.
+Without the full-stack flag, only shell checks run. Ordinary host pytest skips
+PostgreSQL integration tests. Integration fixtures create/drop only their own random
+schemas, never the application schema. CI builds the stack and runs real lifecycle
+and concurrency checks. [Exact evidence and benchmark samples](docs/RELEASE.md).
 
-```powershell
-# In the Docker environment (Ubuntu WSL on this machine):
-docker compose --profile test run --build --rm test
-# At the repository root, with Python available:
-python infra/check_stack.py
-# In frontend/ on Windows:
-$env:SLOTWISE_FULL_STACK='1'
-pnpm test:e2e
-```
+## Deployment and limitations
 
-The test profile builds a separate image containing pytest and runs all backend tests,
-including PostgreSQL/Redis readiness, applied migration, identity, tenant isolation,
-CSRF, rotation/reuse, permissions, mail retries and concurrent session/owner changes.
-Identity tests create/drop only their own UUID-named schemas. Integration tests are
-skipped in ordinary local pytest runs unless `SLOTWISE_INTEGRATION=1`.
-The standard runtime image excludes test code
-and test dependencies. Browser lifecycle tests use unique synthetic accounts/workspaces
-and local Mailpit; their data remains available locally for inspection. CI runs this
-same gate. The HTTP/SMTP smoke script sends no email. Never test production.
+Use the separate [production Compose configuration](docker-compose.production.yml)
+with real secrets, SMTP and a TLS reverse proxy. It has no published API, database or
+Redis ports and no Mailpit. [Deployment instructions](docs/DEPLOYMENT.md) cover
+migrations, recovery, observability and release checks. No production service has
+been deployed as part of this portfolio phase.
 
-## Repository
+Availability is bounded; recommendations optimize one proposed appointment, not
+whole-business rescheduling. Historical utilization uses current configuration.
+Revenue is booked value, not payments. Attendance outcomes are final in this version.
+SMTP can duplicate mail after a crash. There are no payments, automatic personal-data
+retention/deletion, production alert routing or high-volume throughput guarantees.
+The focused accessibility/source reviews are not certification or a penetration test.
 
-```text
-backend/
-  src/slotwise/{api/v1,core,db}/   FastAPI, configuration, health and persistence base
-  alembic/                      Migration runner and extension bootstrap
-  tests/                        Foundation health tests
-frontend/
-  src/{app,components,features,lib}/
-  tests/                        Component and browser smoke tests
-docs/                           Architecture, schema, API and scheduling designs
-.github/workflows/ci.yml         Backend, frontend and Compose verification
-docker-compose.yml              Development stack
-PROGRESS.md                     Evidence, issues and phase status
-```
+## Next improvements
 
-## Design documentation
-
-- [Architecture and decisions](docs/ARCHITECTURE.md)
-- [Database model and ER diagram](docs/DATABASE_DESIGN.md)
-- [Scheduling and concurrency strategy](docs/SCHEDULING_ENGINE.md)
-- [Implemented API and planned contracts](docs/API_DESIGN.md)
-- [Phase roadmap](docs/IMPLEMENTATION_PLAN.md)
-- [Verification and limitations](PROGRESS.md)
-
-The planned booking strategy serializes scheduling writes per workspace, revalidates
-constraints in a transaction, and protects every reserved capacity unit with a
-buffered PostgreSQL exclusion constraint. Outbox events and idempotency records commit
-with appointments. See the scheduling document for locking order and retry handling.
-
-No booking concurrency benchmark, optimization benchmark, demo credentials or production
-readiness claim is available at this phase. Celery, OR-Tools, FullCalendar and appointment
-modules will be added when their roadmap phases are approved.
+Measure workload before changing lock granularity; add operator-approved retention
+and attendance corrections; validate production SMTP/TLS and disaster recovery;
+expand assistive-technology testing and automate dependency advisory review.
+See the [implementation roadmap](docs/IMPLEMENTATION_PLAN.md) for phase boundaries.

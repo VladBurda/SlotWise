@@ -1,0 +1,39 @@
+{
+  "python": "3.13.18",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "range": [
+    "2026-11-16",
+    "2026-12-11"
+  ],
+  "appointments": 240,
+  "locations": 2,
+  "samples_ms": [
+    133.222,
+    79.641,
+    70.857,
+    91.562,
+    81.463,
+    65.263,
+    76.022,
+    77.259,
+    129.977,
+    73.194
+  ],
+  "median_ms": 78.45,
+  "max_ms": 133.222,
+  "select_counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+  ],
+  "schedule_queries_before": 6,
+  "schedule_queries_after": 3,
+  "scope": "Local service + PostgreSQL; excludes HTTP/TLS/browser; no concurrency"
+}

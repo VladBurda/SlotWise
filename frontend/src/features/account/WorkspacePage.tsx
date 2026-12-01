@@ -241,7 +241,7 @@ export function WorkspacePage() {
           </Button>
         </div>
       </header>
-      <main>
+      <main id="main" tabIndex={-1}>
         {logout.isError && (
           <p role="alert" className="form-error">
             {errorMessage(logout.error)}

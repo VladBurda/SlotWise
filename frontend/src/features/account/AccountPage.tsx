@@ -134,7 +134,7 @@ export function AccountPage({ mode }: { mode: AccountMode }) {
           Your workspace, your permissions.
         </p>
       </aside>
-      <main className="account-main">
+      <main id="main" tabIndex={-1} className="account-main">
         <Link to="/" className="account-home">
           SlotWise overview
         </Link>

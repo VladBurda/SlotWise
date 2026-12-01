@@ -44,7 +44,10 @@ async def rate_limit(request: Request) -> None:
     settings: Settings = request.app.state.settings
     client = request.client.host if request.client else "unknown"
     # Do not trust arbitrary X-Forwarded-For; the reverse proxy is the rate-limit scope.
-    key = f"auth-rate:{digest(client)}:{request.url.path}"
+    # A caller-controlled public slug must not create unlimited Redis buckets or
+    # bypass the shared budget by varying nonexistent workspace names.
+    route = getattr(request.scope.get("route"), "path", "unmatched")
+    key = f"auth-rate:{digest(client)}:{route}"
     redis: Redis = request.app.state.redis
     try:
         count = await redis.execute_command(  # type: ignore[no-untyped-call]
