@@ -19,11 +19,27 @@ from slotwise.scheduling.schemas import (
     BookingView,
     BookInput,
     CancelInput,
+    OutcomeInput,
     RescheduleInput,
 )
 from slotwise.scheduling.service import SchedulingService
 
 router = APIRouter(prefix="/workspaces/{workspace_id}", tags=["Availability"])
+
+
+@router.post("/bookings/{appointment_id}/outcome", response_model=BookingView)
+async def outcome(
+    workspace_id: UUID,
+    appointment_id: UUID,
+    data: OutcomeInput,
+    request: Request,
+    db: Db,
+    current: Current,
+    idempotency_key: Annotated[UUID, Header()],
+) -> BookingView:
+    return await BookingService(db, request.app.state.settings, current).mutate(
+        workspace_id, idempotency_key, data, appointment_id
+    )
 
 
 @router.post("/recommendations", response_model=Recommendations)

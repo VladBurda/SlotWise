@@ -320,3 +320,12 @@ count. Owner/manager-only, session/CSRF protected. Returns ranked feasible alter
 an earliest-available baseline, costs, timing, solver status and truncation/warnings.
 The endpoint does not mutate appointments. Normal booking revalidates any selection.
 See [the exact contract and scoring definitions](OPTIMIZATION.md).
+
+## Phase 10 analytics and outcomes
+
+Owner/manager endpoints under `/api/v1/workspaces/{id}`:
+`GET /analytics`, `GET /analytics/export.csv`, and
+`POST /bookings/{appointment_id}/outcome`. Reports accept required inclusive
+`start`/`end` dates and optional location/employee/service/resource UUID filters.
+Outcome writes require version, completed/no_show status and UUID Idempotency-Key.
+See [formulas, authorization, limits and retry behavior](ANALYTICS.md).

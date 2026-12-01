@@ -3,8 +3,8 @@
 Work stops at every phase boundary for user approval. A phase can be implemented
 but still have explicit blocked verification; never treat a skipped gate as a pass.
 
-Current status (2026-11-30): **Phases 1–9 complete and verified** within the documented scope.
-Commits through `c7c4e1d` are pushed; Phases 8–9 remain local pending agreement.
+Current status (2026-12-01): **Phases 1–10 implemented** within the documented scope.
+Commits through `dbab5fa` are pushed; Phase 10 remains local pending agreement.
 See `PROGRESS.md` for acceptance evidence and
 remaining operational limitations.
 
@@ -140,4 +140,13 @@ Completed on 2026-11-21; see `PROGRESS.md` for results and architecture refineme
 - Verified: 128 backend tests, 58 frontend tests, 12 desktop/mobile checks, lint/types,
   production builds, synthetic quality/speed benchmarks and screenshots.
 - See `docs/OPTIMIZATION.md` for model boundaries and reproducibility. Stop before
-  Phase 10 analytics; commits remain local until push agreement.
+  Phase 10 analytics. Phase 9 was subsequently pushed with user agreement.
+
+## Phase 10 milestones
+
+- Implemented: explicit attendance outcomes and analytics with eligible working-time
+  denominators, current-configuration limitations, DST handling and currency separation.
+- Implemented: Recharts dashboard, date/employee/location/service/resource filters,
+  accessible metric data and formula-protected aggregate CSV export.
+- Evidence and remaining boundaries: `PROGRESS.md` and `docs/ANALYTICS.md`.
+- Stop before Phase 11; the Phase 10 commit awaits agreement to push.

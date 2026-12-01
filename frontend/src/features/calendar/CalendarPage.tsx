@@ -237,6 +237,8 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
           >
             <option value="confirmed">Confirmed</option>
             <option value="cancelled">Cancelled</option>
+            <option value="completed">Completed</option>
+            <option value="no_show">No-show</option>
             <option value="">All statuses</option>
           </select>
         </label>

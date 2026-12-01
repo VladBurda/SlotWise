@@ -7,6 +7,7 @@ import { loadBookingConfig } from './data';
 import { BookingEditor } from './BookingEditor';
 import { bookingSchema, slotLabel, type Booking } from './contracts';
 import { useBookingAction } from './useBookingAction';
+import { Attendance } from './Attendance';
 
 function CancelBooking({
   booking,
@@ -81,11 +82,14 @@ export function BookingsPage({ workspace }: { workspace: Workspace }) {
     setNotice(
       booking.status === 'cancelled'
         ? 'Appointment cancelled.'
-        : `Appointment confirmed for ${booking.customer_name}.`,
+        : booking.status === 'completed' || booking.status === 'no_show'
+          ? 'Attendance recorded.'
+          : `Appointment confirmed for ${booking.customer_name}.`,
     );
     void cache.invalidateQueries({ queryKey: ['bookings', workspace.id] });
     void cache.invalidateQueries({ queryKey: ['calendar', workspace.id] });
     void cache.invalidateQueries({ queryKey: ['availability', workspace.id] });
+    void cache.invalidateQueries({ queryKey: ['analytics', workspace.id] });
   };
   return (
     <div className="booking-page">
@@ -188,6 +192,14 @@ export function BookingsPage({ workspace }: { workspace: Workspace }) {
                 </div>
                 {booking.status === 'confirmed' && (
                   <div className="form-actions">
+                    {Date.parse(booking.slot.ends_at) <= Date.now() && (
+                      <Attendance
+                        booking={booking}
+                        workspaceId={workspace.id}
+                        onSaved={saved}
+                        disabled={editor !== null || cancel !== null}
+                      />
+                    )}
                     <Button
                       variant="outline"
                       disabled={

@@ -75,12 +75,17 @@ class CancelInput(Input):
     version: int = Field(ge=1)
 
 
+class OutcomeInput(Input):
+    version: int = Field(ge=1)
+    status: Literal["completed", "no_show"]
+
+
 class BookingView(Input):
     id: UUID
     service_id: UUID
     location_id: UUID
     customer_name: str
-    status: Literal["confirmed", "cancelled"]
+    status: Literal["confirmed", "cancelled", "completed", "no_show"]
     version: int
     slot: Slot
     service_name: str
@@ -96,7 +101,7 @@ class BookingListQuery(Input):
     location_id: UUID | None = None
     employee_id: UUID | None = None
     resource_id: UUID | None = None
-    status: Literal["confirmed", "cancelled"] | None = None
+    status: Literal["confirmed", "cancelled", "completed", "no_show"] | None = None
 
     @model_validator(mode="after")
     def valid_range(self) -> Self:

@@ -1,12 +1,12 @@
 # SlotWise progress
 
-Updated: 2026-11-30 (Europe/Berlin).
+Updated: 2026-12-01 (Europe/Berlin).
 
 ## Current status
 
-**Phases 1–9 are complete and verified within the documented boundaries.**
-Commits through `c7c4e1d` are pushed. Phase 8 (`223802b`) and Phase 9 remain local
-pending push agreement. Phase 10 analytics is next, after phase-boundary approval.
+**Phases 1–10 are implemented within the documented boundaries.**
+Commits through Phase 9 (`dbab5fa`) are pushed. Phase 10 remains local pending
+push agreement. Phase 11 release hardening is next, after phase-boundary approval.
 Phase 2 was authorized by the continuation request after closing the Phase 1 Docker gap.
 
 ## Phase 1 retained
@@ -597,4 +597,27 @@ these are not production request-latency or real-business improvement claims.
 The Windows host cannot load the installed OR-Tools native library. Import fallback
 was verified to keep the API available and return earliest options; Docker/Linux
 is the verified optimization runtime. No Windows system packages were changed.
-Phase 9 stops here; Phase 10 and pushing require further agreement.
+Phase 9 was subsequently pushed and Phase 10 authorized by the user.
+
+## Phase 10 analytics and attendance
+
+Added owner/manager analytics with appointment outcomes, cancellation/no-show rates,
+daily trends, peak hours, popular services, per-currency estimated revenue and staff/
+resource utilization. Eligible capacity excludes breaks, leave, maintenance and
+closures, with current qualifications applied when filtering by service. Historical
+working-time configuration is not reconstructed; reserved capacity is not attendance
+duration. Counts and crossing-boundary utilization have explicit separate cohorts.
+
+Added versioned, idempotent completed/no-show recording after appointments end,
+with final outcomes and retained buffer allocations. Migration 0009 expands statuses.
+Recharts dashboards support all five filters, accessible text/table values and CSV
+export with formula-prefix protection and no customer names/emails. Exact formulas,
+limits and migration rollback behavior are in `docs/ANALYTICS.md`.
+
+Verification: the full backend run passed 144 tests with one malformed new holiday
+fixture; after correcting that fixture, all 17 analytics tests passed (145 backend
+tests covered overall). All 60 frontend tests and 12 desktop/mobile browser checks
+passed. Ruff/format/mypy, TypeScript, ESLint, Prettier, production Compose builds and
+Alembic consistency passed. Screenshot review caught mobile grid overflow after the
+first browser run; the grid was corrected and the viewport assertion strengthened.
+The corrected desktop/mobile analytics flows both passed, including strict viewport-width checks; final screenshots were inspected.

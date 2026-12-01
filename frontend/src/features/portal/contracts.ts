@@ -40,7 +40,7 @@ export const customerBooking = z.object({
   customer_name: z.string(),
   starts_at: z.string().datetime({ offset: true }),
   ends_at: z.string().datetime({ offset: true }),
-  status: z.enum(['confirmed', 'cancelled']),
+  status: z.enum(['confirmed', 'cancelled', 'completed', 'no_show']),
   version: z.number().int(),
   price_minor: z.number(),
   currency: z.string(),

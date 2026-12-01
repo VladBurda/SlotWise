@@ -20,6 +20,7 @@ from slotwise.scheduling.schemas import (
     BookingView,
     BookInput,
     CancelInput,
+    OutcomeInput,
     RescheduleInput,
     Slot,
 )
@@ -124,7 +125,7 @@ class BookingService(SchedulingService):
         self,
         workspace_id: UUID,
         key: UUID,
-        data: BookInput | CancelInput,
+        data: BookInput | CancelInput | OutcomeInput,
         appointment_id: UUID | None = None,
     ) -> BookingView:
         try:
@@ -148,13 +149,15 @@ class BookingService(SchedulingService):
         self,
         workspace_id: UUID,
         key: UUID,
-        data: BookInput | CancelInput,
+        data: BookInput | CancelInput | OutcomeInput,
         appointment_id: UUID | None,
     ) -> BookingView:
         await self.db.execute(text("SET LOCAL lock_timeout = '5s'"))
         workspace = await self.booking_access(workspace_id, appointment_id)
         action = (
-            "cancel"
+            "outcome"
+            if isinstance(data, OutcomeInput)
+            else "cancel"
             if isinstance(data, CancelInput)
             else "reschedule"
             if appointment_id
@@ -182,20 +185,29 @@ class BookingService(SchedulingService):
             return BookingView.model_validate(previous.receipt)
         row = await self.get(workspace_id, appointment_id) if appointment_id else None
         if row is not None:
-            assert isinstance(data, (CancelInput, RescheduleInput))
+            assert isinstance(data, (CancelInput, RescheduleInput, OutcomeInput))
             if row.version != data.version:
                 raise DomainError(409, "stale_booking", "Booking changed. Reload before editing.")
             if row.status != "confirmed":
-                raise DomainError(409, "booking_cancelled", "This booking is already cancelled.")
+                raise DomainError(409, "booking_cancelled", "This booking is already closed.")
             profile = await self.db.get(BusinessProfile, workspace_id)
             policy = Policies.model_validate(profile.policies) if profile else Policies()
-            if not policy.cancellation_allowed or row.starts_at < now() + timedelta(
-                minutes=policy.cancellation_notice_minutes
+            if not isinstance(data, OutcomeInput) and (
+                not policy.cancellation_allowed
+                or row.starts_at < now() + timedelta(minutes=policy.cancellation_notice_minutes)
             ):
                 raise DomainError(
                     409, "cancellation_closed", "The cancellation/rescheduling window is closed."
                 )
-        if isinstance(data, CancelInput):
+        if isinstance(data, OutcomeInput):
+            assert row is not None
+            if row.ends_at > now():
+                raise DomainError(
+                    409, "appointment_not_ended", "Record attendance after the appointment ends."
+                )
+            row.status = data.status
+            row.version += 1
+        elif isinstance(data, CancelInput):
             assert row is not None
             row.status = "cancelled"
             row.version += 1
@@ -222,7 +234,7 @@ class BookingService(SchedulingService):
                 Allocation.workspace_id == workspace_id, Allocation.appointment_id == row.id
             )
         )
-        if row.status == "confirmed":
+        if row.status in {"confirmed", "completed", "no_show"}:
             slot = Slot.model_validate(row.details["slot"])
             for unit_id in [
                 slot.employee_unit_id,
@@ -258,7 +270,8 @@ class BookingService(SchedulingService):
         )
         self.audit(workspace_id, f"booking.{action}", row.id)
         workspace.calendar_revision += 1
-        await booking_notices(self.db, self.settings, workspace, row, action)
+        if action != "outcome":
+            await booking_notices(self.db, self.settings, workspace, row, action)
         await self.before_commit(receipt)
         await self.db.commit()
         return receipt

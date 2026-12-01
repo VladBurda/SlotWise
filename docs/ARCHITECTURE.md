@@ -359,3 +359,12 @@ booking. Acceptance extends the shared booking transaction with a before-commit
 hook; it neither reserves a slot nor bypasses allocation exclusion constraints.
 Migration 0008 enforces tenant-composite service, location and booking references.
 See [notification operations](NOTIFICATIONS.md) for policies and failure semantics.
+
+## Phase 10 analytics
+
+Owner/manager report routes capture a workspace-scoped snapshot using the shared
+workspace lock, release the transaction, then calculate in a worker thread.
+Pure aggregation separates start-date appointment cohorts from clipped buffered
+capacity occupancy. JSON and CSV use the same calculation. The lazy-loaded React
+analytics screen uses Recharts with accessible text/table equivalents. Attendance
+writes reuse the transactional booking service. See [metric boundaries](ANALYTICS.md).

@@ -32,7 +32,7 @@ class Appointment(Base):
             ["workspace_id", "location_id"], ["locations.workspace_id", "locations.id"]
         ),
         CheckConstraint("service_kind = 'services'", name="service_kind"),
-        CheckConstraint("status IN ('confirmed','cancelled')", name="status"),
+        CheckConstraint("status IN ('confirmed','cancelled','completed','no_show')", name="status"),
         CheckConstraint("version > 0", name="version"),
         CheckConstraint("starts_at < ends_at", name="ordered"),
     )

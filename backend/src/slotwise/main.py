@@ -21,6 +21,7 @@ from slotwise.core.logging import configure_logging
 from slotwise.notifications.mail import mail_loop
 from slotwise.notifications.monitoring import router as notifications_router
 from slotwise.notifications.waitlist import router as waitlist_router
+from slotwise.scheduling.analytics_routes import router as analytics_router
 from slotwise.scheduling.portal import router as portal_router
 from slotwise.scheduling.realtime import router as realtime_router
 from slotwise.scheduling.routes import router as scheduling_router
@@ -74,6 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/api/openapi.json" if config.environment != "production" else None,
     )
     app.include_router(scheduling_router, prefix="/api/v1")
+    app.include_router(analytics_router, prefix="/api/v1")
     app.include_router(realtime_router, prefix="/api/v1")
     app.include_router(portal_router, prefix="/api/v1")
     app.include_router(waitlist_router, prefix="/api/v1")

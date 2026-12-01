@@ -34,6 +34,11 @@ const CalendarPage = lazy(() =>
     default: module.CalendarPage,
   })),
 );
+const AnalyticsPage = lazy(() =>
+  import('@/features/analytics/AnalyticsPage').then((module) => ({
+    default: module.AnalyticsPage,
+  })),
+);
 
 function VerifiedWorkspace({ user }: { user: User }) {
   const [search, setSearch] = useSearchParams();
@@ -124,6 +129,7 @@ function VerifiedWorkspace({ user }: { user: User }) {
               bookings: 'Appointments',
               calendar: 'Calendar',
               portal: 'Booking page',
+              analytics: 'Analytics',
             }).map(([key, label]) => (
               <Button
                 key={key}
@@ -134,7 +140,11 @@ function VerifiedWorkspace({ user }: { user: User }) {
               </Button>
             ))}
           </nav>
-          {section === 'portal' ? (
+          {section === 'analytics' ? (
+            <Suspense fallback={<p role="status">Loading analytics…</p>}>
+              <AnalyticsPage key={selected.id} workspace={selected} />
+            </Suspense>
+          ) : section === 'portal' ? (
             <BookingPageSettings key={selected.id} workspace={selected} />
           ) : section === 'calendar' ? (
             <Suspense fallback={<p role="status">Loading calendar…</p>}>

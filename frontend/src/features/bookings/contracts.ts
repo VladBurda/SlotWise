@@ -23,7 +23,7 @@ export const bookingSchema = z.object({
   service_id: uuid,
   location_id: uuid,
   customer_name: z.string(),
-  status: z.enum(['confirmed', 'cancelled']),
+  status: z.enum(['confirmed', 'cancelled', 'completed', 'no_show']),
   version: z.number().int(),
   slot: slotSchema,
   service_name: z.string(),

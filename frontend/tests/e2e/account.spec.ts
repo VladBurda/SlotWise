@@ -676,6 +676,48 @@ test('configure staff, assets and services with qualified matches', async ({
   } finally {
     await customerContext.close();
   }
+  await page.getByRole('button', { name: 'Analytics', exact: true }).click();
+  await page
+    .getByLabel('Analytics start date')
+    .fill(monday.toISOString().slice(0, 10));
+  await page
+    .getByLabel('Analytics end date')
+    .fill(monday.toISOString().slice(0, 10));
+  await page
+    .getByLabel('Analytics location')
+    .selectOption({ label: 'Main workshop' });
+  await page.getByRole('button', { name: 'Apply analytics filters' }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Report:' }),
+  ).toContainText(monday.toISOString().slice(0, 10));
+  await expect(
+    page.getByRole('heading', { name: 'Capacity details', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Appointment trends' }).locator('svg'),
+  ).toBeVisible();
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download analytics CSV' }).click();
+  const csvDownload = await downloaded;
+  expect(csvDownload.suggestedFilename()).toBe('slotwise-analytics.csv');
+  const csvStream = await csvDownload.createReadStream();
+  let csvText = '';
+  for await (const chunk of csvStream) csvText += chunk.toString();
+  expect(csvText).toContain('"summary","total"');
+  expect(csvText).not.toContain('Portal Customer');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
+  if (process.env.SLOTWISE_ANALYTICS_CAPTURE === '1')
+    await page.screenshot({
+      path: `../docs/screenshots/analytics-${isMobile ? 'mobile' : 'desktop'}.png`,
+      fullPage: true,
+    });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
 });
 
 test.describe('account lifecycle against PostgreSQL and Mailpit', () => {

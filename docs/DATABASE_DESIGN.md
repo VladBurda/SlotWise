@@ -207,3 +207,12 @@ delivery/suppression timestamps and a sanitized error class. Composite foreign
 keys prevent cross-workspace appointment/waitlist references. Payloads are cleared
 after delivery/suppression; exhausted rows remain for operator review. The schema
 does not imply exactly-once SMTP delivery. See [operations](NOTIFICATIONS.md).
+
+## Phase 10 attendance (migration 0009)
+
+Appointment status now permits confirmed, cancelled, completed and no_show.
+Outcomes use existing versioning, audit events, idempotency receipts and calendar
+revisions. Completed/no-show assignments retain buffered allocations. Analytics
+reads booking snapshots and current catalog configuration; no aggregate tables or
+historical working-hours snapshots are introduced. Downgrade refuses existing
+attendance outcomes rather than rewriting them. See [analytics](ANALYTICS.md).

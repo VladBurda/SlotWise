@@ -1,0 +1,40 @@
+.analytics-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  min-width: 0;
+}
+.analytics-page > * {
+  min-width: 0;
+}
+.analytics-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+.analytics-kpis strong {
+  font-size: 1.65rem;
+}
+.analytics-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 1rem;
+  min-width: 0;
+}
+.analytics-chart {
+  min-width: 0;
+}
+.analytics-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.analytics-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.analytics-table th,
+.analytics-table td {
+  padding: 0.65rem;
+  border-bottom: 1px solid #dbe4df;
+}
