@@ -75,6 +75,11 @@ jobs:
           SLOTWISE_FULL_STACK: '1'
           SLOTWISE_DEMO_CAPTURE: '1'
       - run: bash infra/restore_check.sh
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: compose-browser-test-results
+          path: frontend/test-results
       - if: failure()
         run: docker compose logs --no-color
       - if: always()

@@ -82,6 +82,8 @@ test('configure staff, assets and services with qualified matches', async ({
     .getByLabel('Workspace name', { exact: true })
     .fill(`Workshop ${run}`);
   await page.getByLabel('Workspace address').fill(`catalog-${run}`);
+  // The scenario asserts Berlin times regardless of the browser/CI time zone.
+  await page.getByLabel('Time zone', { exact: true }).fill('Europe/Berlin');
   await page
     .getByRole('button', { name: 'Create workspace', exact: true })
     .click();
